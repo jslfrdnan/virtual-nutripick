@@ -16,7 +16,7 @@ namespace NutriPick.Player
         public FirstPersonController player;
         public GamepadInput input;
         public bool forceVrInEditor;
-        [Range(60f, 110f)] public float fieldOfView = 90f;
+        [Range(45f, 110f)] public float fieldOfView = 60f;
         [Range(0f, 0.08f)] public float eyeSeparation = 0.032f;
 
         public bool IsVrActive { get; private set; }
@@ -29,6 +29,7 @@ namespace NutriPick.Player
         private float originalFieldOfView;
         private Vector3 originalLeftLocalPosition;
         private Rect originalLeftRect;
+        private bool originalMoveRelativeToHead;
 
         private void Awake()
         {
@@ -87,14 +88,17 @@ namespace NutriPick.Player
             originalLeftLocalPosition = leftCamera.transform.localPosition;
             originalLeftRect = leftCamera.rect;
 
-            leftCamera.rect = new Rect(0f, 0f, 0.5f, 1f);
+            float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
+            leftCamera.rect = EyeRect(aspect, true);
+            leftCamera.aspect = 16f / 9f;
             leftCamera.fieldOfView = fieldOfView;
             leftCamera.transform.localPosition = new Vector3(-eyeSeparation * 0.5f, originalLeftLocalPosition.y, originalLeftLocalPosition.z);
 
             var rightObject = Instantiate(leftCamera.gameObject, cameraPivot != null ? cameraPivot : leftCamera.transform.parent);
             rightObject.name = "RightEyeCamera";
             rightCamera = rightObject.GetComponent<Camera>();
-            rightCamera.rect = new Rect(0.5f, 0f, 0.5f, 1f);
+            rightCamera.rect = EyeRect(aspect, false);
+            rightCamera.aspect = 16f / 9f;
             rightCamera.fieldOfView = fieldOfView;
             rightCamera.transform.localPosition = new Vector3(eyeSeparation * 0.5f, originalLeftLocalPosition.y, originalLeftLocalPosition.z);
             rightCamera.tag = "Untagged";
@@ -104,7 +108,9 @@ namespace NutriPick.Player
             if (player != null)
             {
                 originalApplyLook = player.applyLookInput;
+                originalMoveRelativeToHead = player.moveRelativeToHead;
                 player.SetLookInputEnabled(false);
+                player.moveRelativeToHead = true;
                 lookController = player.gameObject.AddComponent<VrLookController>();
                 lookController.player = player;
                 lookController.input = input;
@@ -124,6 +130,13 @@ namespace NutriPick.Player
             }
         }
 
+        public static Rect EyeRect(float screenAspect, bool left)
+        {
+            float height = Mathf.Clamp(0.5f * screenAspect / (16f / 9f), 0.05f, 1f);
+            float y = (1f - height) * 0.5f;
+            return new Rect(left ? 0f : 0.5f, y, 0.5f, height);
+        }
+
         public void DisableVr()
         {
             if (!IsVrActive)
@@ -137,6 +150,7 @@ namespace NutriPick.Player
             if (leftCamera != null)
             {
                 leftCamera.rect = originalLeftRect;
+                leftCamera.ResetAspect();
                 leftCamera.fieldOfView = originalFieldOfView;
                 leftCamera.transform.localPosition = originalLeftLocalPosition;
             }
@@ -148,7 +162,10 @@ namespace NutriPick.Player
             }
 
             if (player != null)
+            {
                 player.SetLookInputEnabled(originalApplyLook);
+                player.moveRelativeToHead = originalMoveRelativeToHead;
+            }
 
             if (hudTwin != null)
                 hudTwin.Dispose();

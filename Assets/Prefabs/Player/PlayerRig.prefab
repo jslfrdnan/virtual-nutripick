@@ -269,6 +269,7 @@ MonoBehaviour:
   sprintMultiplier: 2
   lookSpeed: 120
   applyLookInput: 1
+  moveRelativeToHead: 0
   gravity: -9.81
 --- !u!114 &7632654363579658228
 MonoBehaviour:
@@ -336,7 +337,7 @@ MonoBehaviour:
   player: {fileID: 6642951389438039469}
   input: {fileID: 5047846752107759402}
   forceVrInEditor: 0
-  fieldOfView: 90
+  fieldOfView: 60
   eyeSeparation: 0.032
 --- !u!1 &8646336865764481813
 GameObject:

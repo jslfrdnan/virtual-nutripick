@@ -20,7 +20,6 @@ namespace NutriPick.UI
         private const int LeftHudLayer = 28;
         private const int RightHudLayer = 29;
         private const float HudDistance = 1.5f;
-        private const float HudScale = 0.0011f;
 
         private Canvas sourceCanvas;
         private CanvasScaler sourceScaler;
@@ -101,10 +100,15 @@ namespace NutriPick.UI
             if (rect != null)
                 rect.sizeDelta = new Vector2(1600f, 900f);
 
+            float vertical = camera.fieldOfView * Mathf.Deg2Rad;
+            float horizontal = 2f * Mathf.Atan(Mathf.Tan(vertical * 0.5f) * (16f / 9f));
+            float worldWidth = 2f * HudDistance * Mathf.Tan(horizontal * 0.5f);
+            float scale = worldWidth / 1600f;
+
             canvas.transform.SetParent(camera.transform, false);
             canvas.transform.localPosition = new Vector3(0f, 0f, HudDistance);
             canvas.transform.localRotation = Quaternion.identity;
-            canvas.transform.localScale = Vector3.one * HudScale;
+            canvas.transform.localScale = Vector3.one * scale;
         }
 
         public void Dispose()

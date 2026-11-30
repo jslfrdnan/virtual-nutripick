@@ -53,9 +53,9 @@ Build the APK with **NutriPick → Build Android VR APK**. The output is `Builds
 On a phone with a gyroscope the game enters VR Box mode automatically:
 
 - The screen is split into a left and right eye, each rendered by its own camera.
-- The phone gyro rotates the view; the right stick still turns the body and adds pitch.
+- The left stick moves relative to where the head is looking; the phone gyro rotates the view and the right stick still turns the body and adds pitch.
 - The gamepad works over Bluetooth or a USB-C OTG cable.
-- The HUD is mirrored as a world-space panel in front of each eye so both eyes see the same task bar, cards, pause menu, and report.
+- Each eye is letterboxed to 16:9 and the HUD is mirrored into that image, so the cards, task bar, pause menu, and report keep the desktop layout. Black bars fill the rest of each eye.
 - There is no positional tracking, no manual gyro recenter, and no lens-distortion correction. The view is 3DOF only.
 
 Windows keeps the normal desktop mode. In the Editor, press **F10** to toggle the simulated stereo/VR mode for layout checks.
@@ -92,7 +92,7 @@ The Windows build is written to `Builds/Windows/NutriPick.exe`.
 ## Tests
 
 - **EditMode**: 47 tests covering classification, meal evaluation, session state, level validation, campaign chain, protein types, quest evaluation, AKG warnings, quest plate rules, food-card formatting, food texture assignment, food asset quality, icon presence, and polygon budget.
-- **PlayMode**: 44 tests covering quest selection, the four-task serve gate, the four-food kids plate, HUD progress, info-card micronutrients, level report, campaign summary, Scene 1 food plates/start guide/card grid/focus highlight/replication, MainVR plate-and-serve, Scene 2 Warteg display/21 portions/shophouse world/NPC cast, Scene 3 30-stall layout/120 foods/intersection/coffee shops/no drinks/NPC cast/spawn at the plate, serving plate seating, held-food follow, food portion separation, camera height, pause navigation/highlight, sprint toggle, Level 2/3 smoke tests, and gamepad/generic-joystick/keyboard input, plus VR stereo cameras and the mirrored HUD. The current run is 44 passed, 0 skipped, 0 failed.
+- **PlayMode**: 45 tests covering quest selection, the four-task serve gate, the four-food kids plate, HUD progress, info-card micronutrients, level report, campaign summary, Scene 1 food plates/start guide/card grid/focus highlight/replication, MainVR plate-and-serve, Scene 2 Warteg display/21 portions/shophouse world/NPC cast, Scene 3 30-stall layout/120 foods/intersection/coffee shops/no drinks/NPC cast/spawn at the plate, serving plate seating, held-food follow, food portion separation, camera height, pause navigation/highlight, sprint toggle, Level 2/3 smoke tests, and gamepad/generic-joystick/keyboard input, plus VR stereo cameras and the mirrored HUD. The current run is 45 passed, 0 skipped, 0 failed.
 
 Run them from **Window → General → Test Runner**, or headlessly:
 

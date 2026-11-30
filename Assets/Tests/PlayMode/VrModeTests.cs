@@ -39,6 +39,15 @@ namespace NutriPick.Tests
             Assert.IsNull(GameObject.Find("RightEyeCamera"), "Desktop must not create a right-eye camera.");
         }
 
+        [Test]
+        public void MoveDirectionUsesHeadForward()
+        {
+            var forward = Quaternion.Euler(0f, 90f, 0f) * Vector3.forward;
+            var move = FirstPersonController.ResolveMove(new Vector2(0f, 1f), forward);
+            Assert.That(move.x, Is.EqualTo(1f).Within(0.01f));
+            Assert.That(Mathf.Abs(move.z), Is.LessThan(0.01f));
+        }
+
         [UnityTest]
         public IEnumerator EnablingVrBuildsStereoCamerasAndMirroredHud()
         {
@@ -57,8 +66,12 @@ namespace NutriPick.Tests
 
             Assert.IsTrue(vr.IsVrActive, "VR mode should be active.");
             Assert.IsNotNull(vr.RightCamera, "Right-eye camera missing.");
-            Assert.AreEqual(new Rect(0f, 0f, 0.5f, 1f), vr.leftCamera.rect);
-            Assert.AreEqual(new Rect(0.5f, 0f, 0.5f, 1f), vr.RightCamera.rect);
+            float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
+            Assert.AreEqual(VrModeController.EyeRect(aspect, true), vr.leftCamera.rect);
+            Assert.AreEqual(VrModeController.EyeRect(aspect, false), vr.RightCamera.rect);
+            Assert.That(vr.leftCamera.aspect, Is.EqualTo(16f / 9f).Within(0.01f));
+            Assert.That(vr.RightCamera.aspect, Is.EqualTo(16f / 9f).Within(0.01f));
+            Assert.That(vr.leftCamera.fieldOfView, Is.EqualTo(60f).Within(0.01f));
             Assert.IsFalse(vr.leftCamera.cullingMask == vr.RightCamera.cullingMask, "Eye masks should differ.");
 
             var hud = GameObject.Find("FigmaHUD");

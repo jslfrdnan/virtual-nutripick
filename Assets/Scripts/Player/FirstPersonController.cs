@@ -15,6 +15,7 @@ namespace NutriPick.Player
         [Header("Look")]
         [Range(30f, 360f)] public float lookSpeed = 120f;
         public bool applyLookInput = true;
+        public bool moveRelativeToHead;
         public float gravity = -9.81f;
 
         public bool IsSprinting => sprinting;
@@ -63,7 +64,8 @@ namespace NutriPick.Player
             if (input.SprintTogglePressed)
                 sprinting = !sprinting;
 
-            Vector3 move = transform.right * input.Move.x + transform.forward * input.Move.y;
+            Vector3 forward = moveRelativeToHead && cameraPivot != null ? cameraPivot.forward : transform.forward;
+            Vector3 move = ResolveMove(input.Move, forward);
             float speed = moveSpeed * (sprinting ? sprintMultiplier : 1f);
             controller.Move(move * speed * Time.deltaTime);
 
@@ -87,6 +89,17 @@ namespace NutriPick.Player
         public void SetLookInputEnabled(bool enabled)
         {
             applyLookInput = enabled;
+        }
+
+        public static Vector3 ResolveMove(Vector2 stick, Vector3 forward)
+        {
+            forward = Vector3.ProjectOnPlane(forward, Vector3.up);
+            if (forward.sqrMagnitude < 0.0001f)
+                return Vector3.zero;
+
+            forward.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            return right * stick.x + forward * stick.y;
         }
 
         public void SetControlEnabled(bool enabled)
