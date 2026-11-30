@@ -14,6 +14,7 @@ namespace NutriPick.Player
         [Range(1f, 4f)] public float sprintMultiplier = 2.0f;
         [Header("Look")]
         [Range(30f, 360f)] public float lookSpeed = 120f;
+        public bool applyLookInput = true;
         public float gravity = -9.81f;
 
         public bool IsSprinting => sprinting;
@@ -71,13 +72,21 @@ namespace NutriPick.Player
             verticalVelocity += gravity * Time.deltaTime;
             controller.Move(Vector3.up * verticalVelocity * Time.deltaTime);
 
-            float yaw = input.Look.x * lookSpeed * Time.deltaTime;
-            float pitchDelta = -input.Look.y * lookSpeed * Time.deltaTime;
-            transform.Rotate(0f, yaw, 0f);
+            if (applyLookInput)
+            {
+                float yaw = input.Look.x * lookSpeed * Time.deltaTime;
+                float pitchDelta = -input.Look.y * lookSpeed * Time.deltaTime;
+                transform.Rotate(0f, yaw, 0f);
 
-            pitch = Mathf.Clamp(pitch + pitchDelta, -80f, 80f);
-            if (cameraPivot != null)
-                cameraPivot.localEulerAngles = new Vector3(pitch, 0f, 0f);
+                pitch = Mathf.Clamp(pitch + pitchDelta, -80f, 80f);
+                if (cameraPivot != null)
+                    cameraPivot.localEulerAngles = new Vector3(pitch, 0f, 0f);
+            }
+        }
+
+        public void SetLookInputEnabled(bool enabled)
+        {
+            applyLookInput = enabled;
         }
 
         public void SetControlEnabled(bool enabled)

@@ -5372,6 +5372,7 @@ GameObject:
   - component: {fileID: 1924632160}
   - component: {fileID: 1924632159}
   - component: {fileID: 1924632158}
+  - component: {fileID: 1924632162}
   m_Layer: 0
   m_Name: PlayerRig
   m_TagString: Untagged
@@ -5465,6 +5466,7 @@ MonoBehaviour:
   moveSpeed: 2
   sprintMultiplier: 2
   lookSpeed: 120
+  applyLookInput: 1
   gravity: -9.81
 --- !u!143 &1924632161
 CharacterController:
@@ -5491,6 +5493,25 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &1924632162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1924632155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cee4564bce21b4544837980fd64b4255, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NutriPick.Runtime::NutriPick.Player.VrModeController
+  leftCamera: {fileID: 305326857}
+  cameraPivot: {fileID: 697329797}
+  player: {fileID: 1924632160}
+  input: {fileID: 1924632157}
+  forceVrInEditor: 0
+  fieldOfView: 90
+  eyeSeparation: 0.032
 --- !u!1 &1982055241
 GameObject:
   m_ObjectHideFlags: 0

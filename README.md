@@ -46,6 +46,20 @@ The player uses the new Input System. An XInput, PS4, or Switch Pro-style Rexus 
 
 Build Settings contains `MainVR`, `Level02_Warteg`, and `Level03_Bazaar` in campaign order. Scene 1 uses `Assets/Models/Environment/Home/` (kitchen, island, dining, decor), `Assets/Models/Food/Plating/` (platters, plates, bowls), and `Assets/Prefabs/Interaction/ServingPlate.prefab` with `Assets/Models/Props/ceramic_plate.fbx`. Scene 2 uses the new `Assets/Models/Environment/Warteg/` kit. Scene 3 uses `Assets/Models/Environment/Bazaar/` for the school, stalls, cafes, stage, and street props. NPCs live in `Assets/Prefabs/NPC/`.
 
+## VR Box (Android)
+
+Build the APK with **NutriPick → Build Android VR APK**. The output is `Builds/Android/NutriPickVR.apk` (ARM64, IL2CPP, landscape, Android 8/API 26 or newer, application id `com.nutripick.vr`).
+
+On a phone with a gyroscope the game enters VR Box mode automatically:
+
+- The screen is split into a left and right eye, each rendered by its own camera.
+- The phone gyro rotates the view; the right stick still turns the body and adds pitch.
+- The gamepad works over Bluetooth or a USB-C OTG cable.
+- The HUD is mirrored as a world-space panel in front of each eye so both eyes see the same task bar, cards, pause menu, and report.
+- There is no positional tracking, no manual gyro recenter, and no lens-distortion correction. The view is 3DOF only.
+
+Windows keeps the normal desktop mode. In the Editor, press **F10** to toggle the simulated stereo/VR mode for layout checks.
+
 ## Generate or Refresh Content
 
 The project includes an editor builder that creates the ScriptableObjects, food prefabs, HUD, plate, stands, serve station, and the three level scenes:
@@ -77,8 +91,8 @@ The Windows build is written to `Builds/Windows/NutriPick.exe`.
 
 ## Tests
 
-- **EditMode**: 45 tests covering classification, meal evaluation, session state, level validation, campaign chain, protein types, quest evaluation, AKG warnings, quest plate rules, food-card formatting, food texture assignment, food asset quality, icon presence, and polygon budget.
-- **PlayMode**: 42 tests covering quest selection, the four-task serve gate, the four-food kids plate, HUD progress, info-card micronutrients, level report, campaign summary, Scene 1 food plates/start guide/card grid/focus highlight/replication, MainVR plate-and-serve, Scene 2 Warteg display/21 portions/shophouse world/NPC cast, Scene 3 30-stall layout/120 foods/intersection/coffee shops/no drinks/NPC cast/spawn at the plate, serving plate seating, held-food follow, food portion separation, camera height, pause navigation/highlight, sprint toggle, Level 2/3 smoke tests, and gamepad/generic-joystick/keyboard input. The current run is 42 passed, 0 skipped, 0 failed.
+- **EditMode**: 47 tests covering classification, meal evaluation, session state, level validation, campaign chain, protein types, quest evaluation, AKG warnings, quest plate rules, food-card formatting, food texture assignment, food asset quality, icon presence, and polygon budget.
+- **PlayMode**: 44 tests covering quest selection, the four-task serve gate, the four-food kids plate, HUD progress, info-card micronutrients, level report, campaign summary, Scene 1 food plates/start guide/card grid/focus highlight/replication, MainVR plate-and-serve, Scene 2 Warteg display/21 portions/shophouse world/NPC cast, Scene 3 30-stall layout/120 foods/intersection/coffee shops/no drinks/NPC cast/spawn at the plate, serving plate seating, held-food follow, food portion separation, camera height, pause navigation/highlight, sprint toggle, Level 2/3 smoke tests, and gamepad/generic-joystick/keyboard input, plus VR stereo cameras and the mirrored HUD. The current run is 44 passed, 0 skipped, 0 failed.
 
 Run them from **Window → General → Test Runner**, or headlessly:
 

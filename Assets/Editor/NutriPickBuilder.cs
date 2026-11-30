@@ -451,6 +451,7 @@ namespace NutriPick.Editor
             var fpc = root.AddComponent<FirstPersonController>();
             var carrier = root.AddComponent<HeldFoodCarrier>();
             var reticle = root.AddComponent<ReticleInteractor>();
+            var vr = root.AddComponent<VrModeController>();
 
             var pivot = new GameObject("CameraPivot");
             pivot.transform.SetParent(root.transform, false);
@@ -475,6 +476,10 @@ namespace NutriPick.Editor
             carrier.holdAnchor = hold.transform;
             reticle.interactionCamera = camera;
             reticle.carrier = carrier;
+            vr.leftCamera = camera;
+            vr.cameraPivot = pivot.transform;
+            vr.player = fpc;
+            vr.input = input;
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{PlayerPrefabFolder}/PlayerRig.prefab");
             UnityEngine.Object.DestroyImmediate(root);
