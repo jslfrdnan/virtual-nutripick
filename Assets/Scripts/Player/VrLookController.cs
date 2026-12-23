@@ -61,6 +61,13 @@ namespace NutriPick.Player
             if (cameraPivot == null)
                 return;
 
+            float yaw = input != null ? input.Look.x * lookSpeed * Time.deltaTime : 0f;
+            float pitchDelta = input != null ? -input.Look.y * lookSpeed * Time.deltaTime : 0f;
+            if (Mathf.Abs(yaw) > 0f)
+                transform.Rotate(0f, yaw, 0f);
+
+            stickPitch = Mathf.Clamp(stickPitch + pitchDelta, -pitchLimit, pitchLimit);
+
             if (HasGyro)
             {
                 if (!calibrated)
@@ -69,22 +76,11 @@ namespace NutriPick.Player
                     calibrated = true;
                 }
 
-                float yaw = input != null ? input.Look.x * lookSpeed * Time.deltaTime : 0f;
-                if (Mathf.Abs(yaw) > 0f)
-                    transform.Rotate(0f, yaw, 0f);
-
-                float pitchDelta = input != null ? -input.Look.y * lookSpeed * Time.deltaTime : 0f;
-                stickPitch = Mathf.Clamp(stickPitch + pitchDelta, -pitchLimit, pitchLimit);
-
                 Quaternion head = Quaternion.Inverse(initialHead) * RawHead();
                 cameraPivot.localRotation = head * Quaternion.Euler(stickPitch, 0f, 0f);
             }
             else
             {
-                float yaw = input != null ? input.Look.x * lookSpeed * Time.deltaTime : 0f;
-                float pitchDelta = input != null ? -input.Look.y * lookSpeed * Time.deltaTime : 0f;
-                transform.Rotate(0f, yaw, 0f);
-                stickPitch = Mathf.Clamp(stickPitch + pitchDelta, -pitchLimit, pitchLimit);
                 cameraPivot.localRotation = Quaternion.Euler(stickPitch, 0f, 0f);
             }
         }

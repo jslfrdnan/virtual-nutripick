@@ -3,6 +3,7 @@ using NutriPick.Content;
 using NutriPick.Interaction;
 using NutriPick.UI;
 using NutriPick.Flow;
+using NutriPick.Utilities;
 
 namespace NutriPick.Player
 {
@@ -46,7 +47,7 @@ namespace NutriPick.Player
 
         private void Update()
         {
-            if (flow == null || flow.IsPaused || flow.IsReportOpen || interactionCamera == null)
+            if (flow == null || flow.Input == null || flow.IsPaused || flow.IsReportOpen || interactionCamera == null)
             {
                 ClearTargets();
                 return;
@@ -153,7 +154,7 @@ namespace NutriPick.Player
             carrier.Hold(food);
             foodCards?.Focus(food.data.id);
             infoCard?.ShowFull(food.data);
-            flow.PlayPickup();
+            SfxPlayer.Instance?.PlayPickup();
         }
 
         private void Place(PlateSlot slot)
@@ -169,7 +170,7 @@ namespace NutriPick.Player
                 foodCards?.ClearHighlight();
                 infoCard?.Hide();
                 prompt?.Hide();
-                flow.PlayPlace();
+                SfxPlayer.Instance?.PlayPlace();
             }
             else
             {
@@ -189,7 +190,7 @@ namespace NutriPick.Player
             foodCards?.ClearHighlight();
             infoCard?.Hide();
             prompt?.Hide();
-            flow.PlayDrop();
+            SfxPlayer.Instance?.PlayDrop();
         }
 
         private void SetHighlightedSlot(PlateSlot slot)

@@ -15,6 +15,7 @@ using NutriPick.Nutrition;
 using NutriPick.NPC;
 using NutriPick.Player;
 using NutriPick.UI;
+using NutriPick.Utilities;
 
 namespace NutriPick.Editor
 {
@@ -80,54 +81,46 @@ namespace NutriPick.Editor
 
         private static readonly float[] ClosedStandYaws = { -90f, 90f, -90f, 90f, -90f, 90f };
 
-        private class MatSpec
+        private static readonly Dictionary<string, MaterialSpec> Palette = new()
         {
-            public Color color;
-            public float metallic;
-            public float smoothness;
-            public Color? emission;
-        }
-
-        private static readonly Dictionary<string, MatSpec> Palette = new()
-        {
-            { "M_Bazaar_WallCream", new MatSpec { color = new Color(0.93f, 0.89f, 0.80f), smoothness = 0.08f } },
-            { "M_Bazaar_WallWarm", new MatSpec { color = new Color(0.86f, 0.78f, 0.64f), smoothness = 0.08f } },
-            { "M_Bazaar_Terracotta", new MatSpec { color = new Color(0.62f, 0.30f, 0.18f), smoothness = 0.12f } },
-            { "M_Bazaar_RoofDark", new MatSpec { color = new Color(0.28f, 0.22f, 0.18f), smoothness = 0.18f } },
-            { "M_Bazaar_Wood", new MatSpec { color = new Color(0.55f, 0.38f, 0.22f), smoothness = 0.2f } },
-            { "M_Bazaar_WoodDark", new MatSpec { color = new Color(0.32f, 0.21f, 0.12f), smoothness = 0.2f } },
-            { "M_Bazaar_MetalDark", new MatSpec { color = new Color(0.06f, 0.06f, 0.06f), metallic = 0.7f, smoothness = 0.62f } },
-            { "M_Bazaar_MetalLight", new MatSpec { color = new Color(0.55f, 0.55f, 0.52f), metallic = 1f, smoothness = 0.72f } },
-            { "M_Bazaar_CanvasCream", new MatSpec { color = new Color(0.95f, 0.91f, 0.80f), smoothness = 0.05f } },
-            { "M_Bazaar_CanvasRed", new MatSpec { color = new Color(0.72f, 0.16f, 0.12f), smoothness = 0.05f } },
-            { "M_Bazaar_CanvasYellow", new MatSpec { color = new Color(0.92f, 0.68f, 0.16f), smoothness = 0.05f } },
-            { "M_Bazaar_CanvasTeal", new MatSpec { color = new Color(0.12f, 0.42f, 0.40f), smoothness = 0.05f } },
-            { "M_Bazaar_Leaf", new MatSpec { color = new Color(0.14f, 0.38f, 0.16f), smoothness = 0.1f } },
-            { "M_Bazaar_LeafLight", new MatSpec { color = new Color(0.28f, 0.55f, 0.22f), smoothness = 0.1f } },
-            { "M_Bazaar_Glass", new MatSpec { color = new Color(0.30f, 0.48f, 0.48f), smoothness = 0.9f } },
-            { "M_Bazaar_Concrete", new MatSpec { color = new Color(0.62f, 0.60f, 0.55f), smoothness = 0.15f } },
-            { "M_Bazaar_Paver", new MatSpec { color = new Color(0.76f, 0.64f, 0.50f), smoothness = 0.18f } },
-            { "M_Bazaar_Bulb", new MatSpec { color = new Color(1f, 0.80f, 0.45f), smoothness = 0.3f, emission = new Color(1f, 0.62f, 0.25f) * 3f } },
-            { "M_Bazaar_SignGreen", new MatSpec { color = new Color(0.06f, 0.24f, 0.14f), smoothness = 0.2f } },
-            { "M_Bazaar_SignGold", new MatSpec { color = new Color(0.85f, 0.66f, 0.22f), metallic = 0.3f, smoothness = 0.45f } },
-            { "M_Bazaar_FlagRed", new MatSpec { color = new Color(0.80f, 0.08f, 0.08f), smoothness = 0.05f } },
-            { "M_Bazaar_FlagWhite", new MatSpec { color = new Color(0.95f, 0.95f, 0.92f), smoothness = 0.05f } },
-            { "M_Bazaar_Chalkboard", new MatSpec { color = new Color(0.08f, 0.15f, 0.12f), smoothness = 0.05f } },
-            { "M_Bazaar_Crate", new MatSpec { color = new Color(0.62f, 0.45f, 0.26f), smoothness = 0.1f } },
-            { "M_Bazaar_ProduceOrange", new MatSpec { color = new Color(0.90f, 0.45f, 0.10f), smoothness = 0.2f } },
-            { "M_Bazaar_ProduceGreen", new MatSpec { color = new Color(0.22f, 0.52f, 0.18f), smoothness = 0.2f } },
-            { "M_Bazaar_ProduceRed", new MatSpec { color = new Color(0.70f, 0.12f, 0.10f), smoothness = 0.2f } },
-            { "M_Bazaar_Bin", new MatSpec { color = new Color(0.10f, 0.24f, 0.16f), smoothness = 0.1f } },
-            { "M_Bazaar_Asphalt", new MatSpec { color = new Color(0.085f, 0.085f, 0.095f), smoothness = 0.12f } },
-            { "M_Bazaar_Sidewalk", new MatSpec { color = new Color(0.70f, 0.67f, 0.60f), smoothness = 0.12f } },
-            { "M_Bazaar_Plaza", new MatSpec { color = new Color(0.76f, 0.62f, 0.46f), smoothness = 0.15f } },
-            { "M_Bazaar_Grass", new MatSpec { color = new Color(0.18f, 0.32f, 0.14f), smoothness = 0.05f } },
-            { "M_Bazaar_Curb", new MatSpec { color = new Color(0.84f, 0.81f, 0.73f), smoothness = 0.15f } },
-            { "M_Bazaar_RoadLine", new MatSpec { color = new Color(0.92f, 0.89f, 0.80f), smoothness = 0.15f } },
-            { "M_Home_Ceramic", new MatSpec { color = new Color(0.97f, 0.96f, 0.93f), smoothness = 0.35f } },
+            { "M_Bazaar_WallCream", new MaterialSpec { color = new Color(0.93f, 0.89f, 0.80f), smoothness = 0.08f } },
+            { "M_Bazaar_WallWarm", new MaterialSpec { color = new Color(0.86f, 0.78f, 0.64f), smoothness = 0.08f } },
+            { "M_Bazaar_Terracotta", new MaterialSpec { color = new Color(0.62f, 0.30f, 0.18f), smoothness = 0.12f } },
+            { "M_Bazaar_RoofDark", new MaterialSpec { color = new Color(0.28f, 0.22f, 0.18f), smoothness = 0.18f } },
+            { "M_Bazaar_Wood", new MaterialSpec { color = new Color(0.55f, 0.38f, 0.22f), smoothness = 0.2f } },
+            { "M_Bazaar_WoodDark", new MaterialSpec { color = new Color(0.32f, 0.21f, 0.12f), smoothness = 0.2f } },
+            { "M_Bazaar_MetalDark", new MaterialSpec { color = new Color(0.06f, 0.06f, 0.06f), metallic = 0.7f, smoothness = 0.62f } },
+            { "M_Bazaar_MetalLight", new MaterialSpec { color = new Color(0.55f, 0.55f, 0.52f), metallic = 1f, smoothness = 0.72f } },
+            { "M_Bazaar_CanvasCream", new MaterialSpec { color = new Color(0.95f, 0.91f, 0.80f), smoothness = 0.05f } },
+            { "M_Bazaar_CanvasRed", new MaterialSpec { color = new Color(0.72f, 0.16f, 0.12f), smoothness = 0.05f } },
+            { "M_Bazaar_CanvasYellow", new MaterialSpec { color = new Color(0.92f, 0.68f, 0.16f), smoothness = 0.05f } },
+            { "M_Bazaar_CanvasTeal", new MaterialSpec { color = new Color(0.12f, 0.42f, 0.40f), smoothness = 0.05f } },
+            { "M_Bazaar_Leaf", new MaterialSpec { color = new Color(0.14f, 0.38f, 0.16f), smoothness = 0.1f } },
+            { "M_Bazaar_LeafLight", new MaterialSpec { color = new Color(0.28f, 0.55f, 0.22f), smoothness = 0.1f } },
+            { "M_Bazaar_Glass", new MaterialSpec { color = new Color(0.30f, 0.48f, 0.48f), smoothness = 0.9f } },
+            { "M_Bazaar_Concrete", new MaterialSpec { color = new Color(0.62f, 0.60f, 0.55f), smoothness = 0.15f } },
+            { "M_Bazaar_Paver", new MaterialSpec { color = new Color(0.76f, 0.64f, 0.50f), smoothness = 0.18f } },
+            { "M_Bazaar_Bulb", new MaterialSpec { color = new Color(1f, 0.80f, 0.45f), smoothness = 0.3f, emission = new Color(1f, 0.62f, 0.25f) * 3f } },
+            { "M_Bazaar_SignGreen", new MaterialSpec { color = new Color(0.06f, 0.24f, 0.14f), smoothness = 0.2f } },
+            { "M_Bazaar_SignGold", new MaterialSpec { color = new Color(0.85f, 0.66f, 0.22f), metallic = 0.3f, smoothness = 0.45f } },
+            { "M_Bazaar_FlagRed", new MaterialSpec { color = new Color(0.80f, 0.08f, 0.08f), smoothness = 0.05f } },
+            { "M_Bazaar_FlagWhite", new MaterialSpec { color = new Color(0.95f, 0.95f, 0.92f), smoothness = 0.05f } },
+            { "M_Bazaar_Chalkboard", new MaterialSpec { color = new Color(0.08f, 0.15f, 0.12f), smoothness = 0.05f } },
+            { "M_Bazaar_Crate", new MaterialSpec { color = new Color(0.62f, 0.45f, 0.26f), smoothness = 0.1f } },
+            { "M_Bazaar_ProduceOrange", new MaterialSpec { color = new Color(0.90f, 0.45f, 0.10f), smoothness = 0.2f } },
+            { "M_Bazaar_ProduceGreen", new MaterialSpec { color = new Color(0.22f, 0.52f, 0.18f), smoothness = 0.2f } },
+            { "M_Bazaar_ProduceRed", new MaterialSpec { color = new Color(0.70f, 0.12f, 0.10f), smoothness = 0.2f } },
+            { "M_Bazaar_Bin", new MaterialSpec { color = new Color(0.10f, 0.24f, 0.16f), smoothness = 0.1f } },
+            { "M_Bazaar_Asphalt", new MaterialSpec { color = new Color(0.085f, 0.085f, 0.095f), smoothness = 0.12f } },
+            { "M_Bazaar_Sidewalk", new MaterialSpec { color = new Color(0.70f, 0.67f, 0.60f), smoothness = 0.12f } },
+            { "M_Bazaar_Plaza", new MaterialSpec { color = new Color(0.76f, 0.62f, 0.46f), smoothness = 0.15f } },
+            { "M_Bazaar_Grass", new MaterialSpec { color = new Color(0.18f, 0.32f, 0.14f), smoothness = 0.05f } },
+            { "M_Bazaar_Curb", new MaterialSpec { color = new Color(0.84f, 0.81f, 0.73f), smoothness = 0.15f } },
+            { "M_Bazaar_RoadLine", new MaterialSpec { color = new Color(0.92f, 0.89f, 0.80f), smoothness = 0.15f } },
+            { "M_Home_Ceramic", new MaterialSpec { color = new Color(0.97f, 0.96f, 0.93f), smoothness = 0.35f } },
         };
 
-        private static readonly Dictionary<string, Material> Materials = new();
+        private static Dictionary<string, Material> Materials = new();
         private static readonly HashSet<string> MissingMaterials = new();
         private static TMP_FontAsset font;
 
@@ -165,82 +158,16 @@ namespace NutriPick.Editor
 
         private static void ConfigureModelImporters()
         {
-            var paths = new[]
-            {
-                SchoolFbx, StandFbx, ClosedStandFbx, CafeFbx, StageFbx, StreetPropsFbx
-            };
-
-            foreach (var path in paths)
-            {
-                if (!File.Exists(path))
-                {
-                    Debug.LogError($"[Scene3Bazaar] Missing FBX: {path}");
-                    continue;
-                }
-
-                var importer = AssetImporter.GetAtPath(path) as ModelImporter;
-                if (importer == null)
-                    continue;
-
-                importer.globalScale = 1f;
-                importer.useFileScale = true;
-                importer.importCameras = false;
-                importer.importLights = false;
-                importer.importAnimation = false;
-                importer.animationType = ModelImporterAnimationType.None;
-                importer.importBlendShapes = false;
-                importer.generateSecondaryUV = true;
-                importer.meshCompression = ModelImporterMeshCompression.Off;
-                importer.isReadable = false;
-                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
-                importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
-                importer.SaveAndReimport();
-            }
+            foreach (var path in new[] { SchoolFbx, StandFbx, ClosedStandFbx, CafeFbx, StageFbx, StreetPropsFbx })
+                EditorAssetUtility.ConfigureStaticModelImporter(path, true, "Scene3Bazaar");
         }
 
         private static void EnsureMaterials()
         {
-            if (!AssetDatabase.IsValidFolder("Assets/Materials/Bazaar"))
-                AssetDatabase.CreateFolder("Assets/Materials", "Bazaar");
-
-            var litShader = Shader.Find("Universal Render Pipeline/Lit");
-            if (litShader == null)
-            {
-                Debug.LogError("[Scene3Bazaar] URP Lit shader not found.");
-                return;
-            }
-
-            foreach (var pair in Palette)
-            {
-                var path = $"Assets/Materials/Bazaar/{pair.Key}.mat";
-                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-                if (material == null)
-                {
-                    material = new Material(litShader);
-                    AssetDatabase.CreateAsset(material, path);
-                }
-
-                material.shader = litShader;
-                material.SetColor("_BaseColor", pair.Value.color);
-                material.SetFloat("_Metallic", pair.Value.metallic);
-                material.SetFloat("_Smoothness", pair.Value.smoothness);
-
-                if (pair.Value.emission.HasValue)
-                {
-                    material.EnableKeyword("_EMISSION");
-                    material.SetColor("_EmissionColor", pair.Value.emission.Value);
-                    material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-                }
-
-                EditorUtility.SetDirty(material);
-                Materials[pair.Key] = material;
-            }
-
+            Materials = EditorAssetUtility.EnsureUrpMaterials("Assets/Materials/Bazaar", Palette, logTag: "Scene3Bazaar");
             font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             if (font == null)
                 Debug.LogError($"[Scene3Bazaar] Missing TMP font: {FontPath}");
-
-            AssetDatabase.SaveAssets();
         }
 
         private static void UpdateLevel()
@@ -366,33 +293,7 @@ namespace NutriPick.Editor
             var flowObject = new GameObject("LevelFlow");
             var flow = flowObject.AddComponent<LevelFlowController>();
 
-            flow.level = level;
-            flow.rules = rules;
-            flow.plate = plate;
-            flow.stands = stands;
-            flow.serveStation = serveStation;
-            flow.player = player;
-            flow.reticle = reticle;
-            flow.carrier = carrier;
-            flow.foodCards = hud.GetComponentInChildren<FoodCardGridPresenter>(true);
-            flow.mealStatus = hud.GetComponentInChildren<MealStatusBarPresenter>(true);
-            flow.prompt = hud.GetComponentInChildren<InteractionPrompt>(true);
-            flow.infoCard = hud.GetComponentInChildren<FoodInfoCardPresenter>(true);
-            flow.questSelect = hud.GetComponentInChildren<QuestSelectPresenter>(true);
-            flow.campaignSummary = hud.GetComponentInChildren<CampaignSummaryPresenter>(true);
-            flow.questOptions = QuestDataBuilder.LoadQuests();
-            flow.finalResult = hud.GetComponentInChildren<FinalResultPresenter>(true);
-            flow.pausePanel = FindDeepChild(hud.transform, "PausePanel")?.gameObject;
-            flow.pauseMessage = FindDeepChild(hud.transform, "PauseMessage")?.GetComponent<TMP_Text>();
-            flow.pauseResumeButton = FindDeepChild(hud.transform, "ResumeButton")?.GetComponent<Button>();
-            flow.pauseQuitButton = FindDeepChild(hud.transform, "QuitButton")?.GetComponent<Button>();
-
-            reticle.flow = flow;
-            reticle.plate = plate;
-            reticle.serveStation = serveStation;
-            reticle.infoCard = flow.infoCard;
-            reticle.foodCards = flow.foodCards;
-            reticle.prompt = flow.prompt;
+            EditorSceneUtility.WireCampaignScene(flow, reticle, player, hud, level, rules, plate, stands, serveStation);
 
             ConfigureLighting(root.transform);
 
@@ -859,103 +760,20 @@ namespace NutriPick.Editor
 
         private static GameObject PlaceNpc(
             Transform parent, string prefabName, string name, Vector3 position, float yaw,
-            string role, string clip, float phase, Vector3[] waypoints)
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{NpcFolder}/{prefabName}.prefab");
-            if (prefab == null)
-            {
-                Debug.LogError($"[Scene3Bazaar] Missing NPC prefab {prefabName}.");
-                return null;
-            }
-
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-            instance.name = name;
-            instance.transform.localPosition = position;
-            instance.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-
-            NpcKitBuilder.ConfigureRole(instance, false, false);
-
-            var marker = instance.GetComponent<NpcMarker>();
-            if (marker != null)
-            {
-                marker.role = role;
-                marker.seated = false;
-            }
-
-            var animator = instance.GetComponent<NpcAnimator>();
-            if (animator != null)
-            {
-                animator.defaultState = clip;
-                animator.phaseOffset = phase;
-            }
-
-            var walker = instance.GetComponent<NpcWalker>();
-            if (walker != null && waypoints != null && waypoints.Length > 1)
-            {
-                walker.waypoints = waypoints;
-                walker.speed = 0.9f;
-                walker.pauseSeconds = 1.3f;
-            }
-
-            return instance;
-        }
+            string role, string clip, float phase, Vector3[] waypoints) =>
+            EditorSceneUtility.PlaceNpc(parent, prefabName, name, position, yaw, role, clip, false, false, false, phase, waypoints, "Scene3Bazaar");
 
         private static bool IsBowl(string foodId)
         {
             return foodId == "rendang" || foodId == "brokoli" || foodId == "mie_goreng";
         }
 
-        private static GameObject InstantiateModel(string path, Transform parent, string name, Vector3 localPosition, Quaternion localRotation)
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (asset == null)
-            {
-                Debug.LogError($"[Scene3Bazaar] Missing model: {path}");
-                return null;
-            }
-
-            var wrapper = new GameObject(name);
-            wrapper.transform.SetParent(parent, false);
-            wrapper.transform.localPosition = localPosition;
-            wrapper.transform.localRotation = localRotation;
-            wrapper.transform.localScale = Vector3.one;
-
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, wrapper.transform);
-            instance.name = "Model";
-            // Keep the FBX import rotation (270 degrees around X) and scale intact.
-            RemapMaterials(instance);
-            return wrapper;
-        }
-
-        private static string NormalizeMaterialName(string name)
-        {
-            return name.Replace(" (Instance)", string.Empty).Split('.')[0].Trim();
-        }
-
-        private static void RemapMaterials(GameObject root)
-        {
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
-            {
-                var materials = renderer.sharedMaterials;
-                for (int index = 0; index < materials.Length; index++)
-                {
-                    if (materials[index] == null)
-                        continue;
-
-                    var key = NormalizeMaterialName(materials[index].name);
-                    if (Materials.TryGetValue(key, out var replacement))
-                    {
-                        materials[index] = replacement;
-                    }
-                    else if (MissingMaterials.Add(key))
-                    {
-                        Debug.LogWarning($"[Scene3Bazaar] No URP material for '{key}' on {renderer.name}.");
-                    }
-                }
-
-                renderer.sharedMaterials = materials;
-            }
-        }
+        private static GameObject InstantiateModel(string path, Transform parent, string name, Vector3 localPosition, Quaternion localRotation) =>
+            EditorSceneUtility.InstantiateModel(
+                path, parent, name, localPosition, localRotation, Materials,
+                wrap: true,
+                missingLog: MissingMaterials,
+                logTag: "Scene3Bazaar");
 
         private static TextMeshPro CreateWorldText(
             Transform parent,
@@ -966,32 +784,8 @@ namespace NutriPick.Editor
             float scale,
             float fontSize,
             Color color,
-            TextAlignmentOptions alignment)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPosition;
-            go.transform.localRotation = localRotation;
-            go.transform.localScale = Vector3.one * scale;
-
-            var tmp = go.AddComponent<TextMeshPro>();
-            if (font != null)
-            {
-                tmp.font = font;
-                tmp.fontSharedMaterial = font.material;
-            }
-
-            tmp.text = text;
-            tmp.fontSize = fontSize;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.alignment = alignment;
-            tmp.color = color;
-            tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            tmp.overflowMode = TextOverflowModes.Overflow;
-            tmp.rectTransform.sizeDelta = new Vector2(20f, 4f);
-            tmp.raycastTarget = false;
-            return tmp;
-        }
+            TextAlignmentOptions alignment) =>
+            EditorSceneUtility.CreateWorldText(parent, name, text, font, localPosition, localRotation, scale, fontSize, color, alignment);
 
         private static void ConfigureLighting(Transform root)
         {
@@ -1048,57 +842,12 @@ namespace NutriPick.Editor
             DynamicGI.UpdateEnvironment();
         }
 
-        private static void AddPointLight(Transform parent, string name, Vector3 position, float range, float intensity)
-        {
-            var lightObject = new GameObject(name);
-            lightObject.transform.SetParent(parent, false);
-            lightObject.transform.localPosition = position;
-            var light = lightObject.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.range = range;
-            light.intensity = intensity;
-            light.color = new Color(1f, 0.78f, 0.52f);
-            light.shadows = LightShadows.None;
-        }
+        private static void AddPointLight(Transform parent, string name, Vector3 position, float range, float intensity) =>
+            EditorSceneUtility.AddPointLight(parent, name, position, new Color(1f, 0.78f, 0.52f), range, intensity);
 
-        private static BoxCollider AddBox(Transform parent, string name, Vector3 center, Vector3 size)
-        {
-            var colliderObject = new GameObject(name);
-            colliderObject.transform.SetParent(parent, false);
-            var collider = colliderObject.AddComponent<BoxCollider>();
-            collider.center = center;
-            collider.size = size;
-            return collider;
-        }
+        private static BoxCollider AddBox(Transform parent, string name, Vector3 center, Vector3 size) =>
+            EditorSceneUtility.AddBoxCollider(parent, name, center, size);
 
-        private static void UpdateBuildSettings()
-        {
-            var scenes = EditorBuildSettings.scenes
-                .Where(scene => File.Exists(scene.path))
-                .ToList();
-
-            if (scenes.All(scene => scene.path != ScenePath))
-            {
-                var mainIndex = scenes.FindIndex(scene => scene.path == "Assets/Scenes/MainVR.unity");
-                scenes.Insert(mainIndex >= 0 ? mainIndex + 1 : scenes.Count, new EditorBuildSettingsScene(ScenePath, true));
-            }
-
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
-
-        private static Transform FindDeepChild(Transform parent, string name)
-        {
-            if (parent.name == name)
-                return parent;
-
-            foreach (Transform child in parent)
-            {
-                var result = FindDeepChild(child, name);
-                if (result != null)
-                    return result;
-            }
-
-            return null;
-        }
+        private static void UpdateBuildSettings() => EditorSceneUtility.EnsureCampaignBuildSettings();
     }
 }

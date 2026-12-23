@@ -288,11 +288,6 @@ namespace NutriPick.Editor
             return min + (float)random.NextDouble() * (max - min);
         }
 
-        private static void EnsureScene()
-        {
-            var scene = SceneManager.GetActiveScene();
-            if (scene.path != ScenePath)
-                EditorSceneManager.OpenScene(ScenePath);
-        }
+        private static void EnsureScene() => EditorSceneUtility.OpenOrEnsureScene(ScenePath);
     }
 }

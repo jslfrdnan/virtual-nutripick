@@ -18,36 +18,29 @@ namespace NutriPick.Editor
 
         private static readonly string[] StateNames = { "Idle", "Walk", "Eat", "Talk", "Wipe" };
 
-        private class MatSpec
+        private static readonly Dictionary<string, MaterialSpec> Palette = new()
         {
-            public Color color;
-            public float smoothness;
-            public float metallic;
-        }
-
-        private static readonly Dictionary<string, MatSpec> Palette = new()
-        {
-            { "M_NPC_SkinA", new MatSpec { color = new Color(0.72f, 0.50f, 0.34f), smoothness = 0.28f } },
-            { "M_NPC_SkinB", new MatSpec { color = new Color(0.54f, 0.34f, 0.20f), smoothness = 0.30f } },
-            { "M_NPC_SkinC", new MatSpec { color = new Color(0.85f, 0.66f, 0.50f), smoothness = 0.26f } },
-            { "M_NPC_Hair", new MatSpec { color = new Color(0.045f, 0.035f, 0.030f), smoothness = 0.18f } },
-            { "M_NPC_Eye", new MatSpec { color = new Color(0.02f, 0.02f, 0.02f), smoothness = 0.55f } },
-            { "M_NPC_Mouth", new MatSpec { color = new Color(0.32f, 0.12f, 0.10f), smoothness = 0.25f } },
-            { "M_NPC_ShirtTeal", new MatSpec { color = new Color(0.055f, 0.30f, 0.30f), smoothness = 0.12f } },
-            { "M_NPC_ShirtRust", new MatSpec { color = new Color(0.52f, 0.16f, 0.10f), smoothness = 0.12f } },
-            { "M_NPC_ShirtCream", new MatSpec { color = new Color(0.82f, 0.74f, 0.60f), smoothness = 0.12f } },
-            { "M_NPC_ShirtGreen", new MatSpec { color = new Color(0.16f, 0.30f, 0.18f), smoothness = 0.12f } },
-            { "M_NPC_ShirtBlue", new MatSpec { color = new Color(0.14f, 0.24f, 0.40f), smoothness = 0.12f } },
-            { "M_NPC_Pants", new MatSpec { color = new Color(0.10f, 0.12f, 0.15f), smoothness = 0.10f } },
-            { "M_NPC_PantsKhaki", new MatSpec { color = new Color(0.40f, 0.34f, 0.24f), smoothness = 0.10f } },
-            { "M_NPC_PantsDenim", new MatSpec { color = new Color(0.16f, 0.20f, 0.28f), smoothness = 0.10f } },
-            { "M_NPC_Apron", new MatSpec { color = new Color(0.86f, 0.82f, 0.70f), smoothness = 0.10f } },
-            { "M_NPC_Hijab", new MatSpec { color = new Color(0.30f, 0.42f, 0.42f), smoothness = 0.08f } },
-            { "M_NPC_HijabCream", new MatSpec { color = new Color(0.78f, 0.70f, 0.56f), smoothness = 0.08f } },
-            { "M_NPC_HijabRose", new MatSpec { color = new Color(0.58f, 0.28f, 0.30f), smoothness = 0.08f } },
-            { "M_NPC_Shoe", new MatSpec { color = new Color(0.055f, 0.045f, 0.04f), smoothness = 0.16f } },
-            { "M_NPC_Cap", new MatSpec { color = new Color(0.12f, 0.18f, 0.15f), smoothness = 0.10f } },
-            { "M_NPC_Belt", new MatSpec { color = new Color(0.06f, 0.05f, 0.04f), smoothness = 0.32f } },
+            { "M_NPC_SkinA", new MaterialSpec { color = new Color(0.72f, 0.50f, 0.34f), smoothness = 0.28f } },
+            { "M_NPC_SkinB", new MaterialSpec { color = new Color(0.54f, 0.34f, 0.20f), smoothness = 0.30f } },
+            { "M_NPC_SkinC", new MaterialSpec { color = new Color(0.85f, 0.66f, 0.50f), smoothness = 0.26f } },
+            { "M_NPC_Hair", new MaterialSpec { color = new Color(0.045f, 0.035f, 0.030f), smoothness = 0.18f } },
+            { "M_NPC_Eye", new MaterialSpec { color = new Color(0.02f, 0.02f, 0.02f), smoothness = 0.55f } },
+            { "M_NPC_Mouth", new MaterialSpec { color = new Color(0.32f, 0.12f, 0.10f), smoothness = 0.25f } },
+            { "M_NPC_ShirtTeal", new MaterialSpec { color = new Color(0.055f, 0.30f, 0.30f), smoothness = 0.12f } },
+            { "M_NPC_ShirtRust", new MaterialSpec { color = new Color(0.52f, 0.16f, 0.10f), smoothness = 0.12f } },
+            { "M_NPC_ShirtCream", new MaterialSpec { color = new Color(0.82f, 0.74f, 0.60f), smoothness = 0.12f } },
+            { "M_NPC_ShirtGreen", new MaterialSpec { color = new Color(0.16f, 0.30f, 0.18f), smoothness = 0.12f } },
+            { "M_NPC_ShirtBlue", new MaterialSpec { color = new Color(0.14f, 0.24f, 0.40f), smoothness = 0.12f } },
+            { "M_NPC_Pants", new MaterialSpec { color = new Color(0.10f, 0.12f, 0.15f), smoothness = 0.10f } },
+            { "M_NPC_PantsKhaki", new MaterialSpec { color = new Color(0.40f, 0.34f, 0.24f), smoothness = 0.10f } },
+            { "M_NPC_PantsDenim", new MaterialSpec { color = new Color(0.16f, 0.20f, 0.28f), smoothness = 0.10f } },
+            { "M_NPC_Apron", new MaterialSpec { color = new Color(0.86f, 0.82f, 0.70f), smoothness = 0.10f } },
+            { "M_NPC_Hijab", new MaterialSpec { color = new Color(0.30f, 0.42f, 0.42f), smoothness = 0.08f } },
+            { "M_NPC_HijabCream", new MaterialSpec { color = new Color(0.78f, 0.70f, 0.56f), smoothness = 0.08f } },
+            { "M_NPC_HijabRose", new MaterialSpec { color = new Color(0.58f, 0.28f, 0.30f), smoothness = 0.08f } },
+            { "M_NPC_Shoe", new MaterialSpec { color = new Color(0.055f, 0.045f, 0.04f), smoothness = 0.16f } },
+            { "M_NPC_Cap", new MaterialSpec { color = new Color(0.12f, 0.18f, 0.15f), smoothness = 0.10f } },
+            { "M_NPC_Belt", new MaterialSpec { color = new Color(0.06f, 0.05f, 0.04f), smoothness = 0.32f } },
         };
 
         private class NpcVariant
@@ -70,7 +63,7 @@ namespace NutriPick.Editor
             new() { model = "Npc_FemaleHijab", prefabName = "NPC_FemaleHijab_C", shirt = "M_NPC_ShirtCream", pants = "M_NPC_PantsKhaki", hijab = "M_NPC_HijabRose" },
         };
 
-        private static readonly Dictionary<string, Material> Materials = new();
+        private static Dictionary<string, Material> Materials = new();
         private static readonly HashSet<string> MissingMaterials = new();
 
         [MenuItem("NutriPick/Build NPC Kit")]
@@ -110,22 +103,7 @@ namespace NutriPick.Editor
 
         private static void EnsureFolders()
         {
-            foreach (var folder in new[] { MaterialFolder, PrefabFolder, ControllerFolder })
-                EnsureFolder(folder);
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path))
-                return;
-
-            var parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
-            var name = Path.GetFileName(path);
-            if (string.IsNullOrEmpty(parent) || string.IsNullOrEmpty(name))
-                return;
-
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, name);
+            EditorAssetUtility.EnsureFolders(MaterialFolder, PrefabFolder, ControllerFolder);
         }
 
         private static void EnsureLayer(string layerName)
@@ -209,32 +187,7 @@ namespace NutriPick.Editor
 
         private static void EnsureMaterials()
         {
-            var litShader = Shader.Find("Universal Render Pipeline/Lit");
-            if (litShader == null)
-            {
-                Debug.LogError("[NpcKit] URP Lit shader not found.");
-                return;
-            }
-
-            foreach (var pair in Palette)
-            {
-                var path = $"{MaterialFolder}/{pair.Key}.mat";
-                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-                if (material == null)
-                {
-                    material = new Material(litShader);
-                    AssetDatabase.CreateAsset(material, path);
-                }
-
-                material.shader = litShader;
-                material.SetColor("_BaseColor", pair.Value.color);
-                material.SetFloat("_Metallic", pair.Value.metallic);
-                material.SetFloat("_Smoothness", pair.Value.smoothness);
-                EditorUtility.SetDirty(material);
-                Materials[pair.Key] = material;
-            }
-
-            AssetDatabase.SaveAssets();
+            Materials = EditorAssetUtility.EnsureUrpMaterials(MaterialFolder, Palette, logTag: "NpcKit");
         }
 
         private static void CreatePrefab(NpcVariant variant)
@@ -340,39 +293,21 @@ namespace NutriPick.Editor
 
         private static void RemapMaterials(GameObject root, NpcVariant variant)
         {
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
-            {
-                var materials = renderer.sharedMaterials;
-                for (int index = 0; index < materials.Length; index++)
+            EditorAssetUtility.RemapMaterials(
+                root,
+                Materials,
+                key =>
                 {
-                    if (materials[index] == null)
-                        continue;
-
-                    var key = NormalizeMaterialName(materials[index].name);
                     if (key.StartsWith("M_NPC_Shirt") && !string.IsNullOrEmpty(variant.shirt))
-                        key = variant.shirt;
-                    else if (key.StartsWith("M_NPC_Pants") && !string.IsNullOrEmpty(variant.pants))
-                        key = variant.pants;
-                    else if (key.StartsWith("M_NPC_Hijab") && !string.IsNullOrEmpty(variant.hijab))
-                        key = variant.hijab;
-
-                    if (Materials.TryGetValue(key, out var replacement))
-                    {
-                        materials[index] = replacement;
-                    }
-                    else if (MissingMaterials.Add(key))
-                    {
-                        Debug.LogWarning($"[NpcKit] No URP material for '{key}' on {renderer.name}.");
-                    }
-                }
-
-                renderer.sharedMaterials = materials;
-            }
-        }
-
-        private static string NormalizeMaterialName(string name)
-        {
-            return name.Replace(" (Instance)", string.Empty).Split('.')[0].Trim();
+                        return variant.shirt;
+                    if (key.StartsWith("M_NPC_Pants") && !string.IsNullOrEmpty(variant.pants))
+                        return variant.pants;
+                    if (key.StartsWith("M_NPC_Hijab") && !string.IsNullOrEmpty(variant.hijab))
+                        return variant.hijab;
+                    return key;
+                },
+                MissingMaterials,
+                "NpcKit");
         }
     }
 }

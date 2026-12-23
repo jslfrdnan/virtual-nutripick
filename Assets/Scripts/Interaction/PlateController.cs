@@ -32,6 +32,10 @@ namespace NutriPick.Interaction
 
         public event Action PlateChanged;
 
+        private readonly List<FoodData> cachedFoods = new List<FoodData>(6);
+        private bool foodsDirty = true;
+        private QuestEvaluation cachedEvaluation;
+        private bool evaluationDirty = true;
         private Transform plateVisual;
         private Vector3 plateVisualBaseScale;
 
@@ -39,25 +43,50 @@ namespace NutriPick.Interaction
         {
             get
             {
-                var foods = new List<FoodData>();
-                if (slots == null)
-                    return foods;
-
-                foreach (var slot in slots)
+                if (foodsDirty)
                 {
-                    if (slot != null && slot.Current != null && slot.Current.data != null)
-                        foods.Add(slot.Current.data);
+                    cachedFoods.Clear();
+                    if (slots != null)
+                    {
+                        foreach (var slot in slots)
+                        {
+                            if (slot != null && slot.Current != null && slot.Current.data != null)
+                                cachedFoods.Add(slot.Current.data);
+                        }
+                    }
+                    foodsDirty = false;
                 }
 
-                return foods;
+                return cachedFoods;
             }
         }
 
         public int Count => Foods.Count;
 
-        public QuestEvaluation Evaluation => QuestEvaluator.Evaluate(Foods, quest, questLevelIndex);
+        public QuestEvaluation Evaluation
+        {
+            get
+            {
+                if (evaluationDirty ||
+                    foodsDirty ||
+                    cachedEvaluation == null ||
+                    cachedEvaluation.quest != quest ||
+                    cachedEvaluation.levelIndex != questLevelIndex)
+                {
+                    cachedEvaluation = QuestEvaluator.Evaluate(Foods, quest, questLevelIndex);
+                    evaluationDirty = false;
+                }
+
+                return cachedEvaluation;
+            }
+        }
 
         private void Awake()
+        {
+            BindSlots();
+        }
+
+        public void BindSlots()
         {
             if (slots == null || slots.Length == 0)
                 slots = GetComponentsInChildren<PlateSlot>(true);
@@ -72,8 +101,20 @@ namespace NutriPick.Interaction
                     continue;
 
                 slot.plate = this;
+                slot.Changed -= OnSlotChanged;
                 slot.Changed += OnSlotChanged;
             }
+
+            InvalidateCache();
+        }
+
+        public void ConfigureQuest(QuestDefinition activeQuest, int levelIndex, int minimumItems, bool drinkRequired)
+        {
+            quest = activeQuest;
+            questLevelIndex = levelIndex;
+            minItems = minimumItems;
+            requiresDrink = drinkRequired;
+            evaluationDirty = true;
         }
 
         public void SetVisualScale(float scale)
@@ -100,7 +141,14 @@ namespace NutriPick.Interaction
 
         private void OnSlotChanged(PlateSlot slot)
         {
+            InvalidateCache();
             PlateChanged?.Invoke();
+        }
+
+        private void InvalidateCache()
+        {
+            foodsDirty = true;
+            evaluationDirty = true;
         }
 
         public bool CanServe(out string reason)
@@ -112,7 +160,6 @@ namespace NutriPick.Interaction
             }
 
             int required = RequiredItems;
-
             if (Count < required)
             {
                 reason = $"Tambahkan {required - Count} makanan lagi";
@@ -127,11 +174,6 @@ namespace NutriPick.Interaction
                     reason = evaluation.MissingReason;
                     return false;
                 }
-            }
-            else if (Count < RequiredItems)
-            {
-                reason = $"Tambahkan {RequiredItems - Count} makanan lagi";
-                return false;
             }
 
             reason = string.Empty;
@@ -157,16 +199,17 @@ namespace NutriPick.Interaction
 
         public void Clear()
         {
-            if (slots == null)
-                return;
-
-            foreach (var slot in slots)
+            if (slots != null)
             {
-                if (slot != null && slot.Current != null)
-                    slot.Remove(slot.Current);
+                foreach (var slot in slots)
+                {
+                    if (slot != null && slot.Current != null)
+                        slot.Remove(slot.Current);
+                }
             }
 
             IsLocked = false;
+            InvalidateCache();
         }
     }
 }

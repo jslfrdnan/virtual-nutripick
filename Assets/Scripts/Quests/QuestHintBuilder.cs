@@ -178,7 +178,7 @@ namespace NutriPick.Quests
                     hint.Append(" atau ");
                 hint.Append(foods[i].displayName)
                     .Append(" (")
-                    .Append(QuestEvaluator.FormatAmount(GetNutrient(foods[i], task.nutrient), task.nutrient))
+                    .Append(QuestEvaluator.FormatAmount(foods[i].GetNutrient(task.nutrient), task.nutrient))
                     .Append(")");
             }
 
@@ -207,12 +207,12 @@ namespace NutriPick.Quests
             }
 
             candidates.Sort((left, right) =>
-                GetNutrient(right, nutrient).CompareTo(GetNutrient(left, nutrient)));
+                right.GetNutrient(nutrient).CompareTo(left.GetNutrient(nutrient)));
 
             if (candidates.Count < count)
             {
                 backups.Sort((left, right) =>
-                    GetNutrient(right, nutrient).CompareTo(GetNutrient(left, nutrient)));
+                    right.GetNutrient(nutrient).CompareTo(left.GetNutrient(nutrient)));
 
                 foreach (var food in backups)
                 {
@@ -300,42 +300,6 @@ namespace NutriPick.Quests
             }
 
             return counts;
-        }
-
-        private static float GetNutrient(FoodData food, NutrientType nutrient)
-        {
-            if (food == null)
-                return 0f;
-
-            switch (nutrient)
-            {
-                case NutrientType.Calories:
-                    return food.calories;
-                case NutrientType.Protein:
-                    return food.protein;
-                case NutrientType.Carbohydrate:
-                    return food.carbs;
-                case NutrientType.Fat:
-                    return food.fat;
-                case NutrientType.Fiber:
-                    return food.fiber;
-                case NutrientType.AddedSugar:
-                    return food.addedSugar;
-                case NutrientType.Sodium:
-                    return food.sodium;
-                case NutrientType.VitaminA:
-                    return food.vitaminA;
-                case NutrientType.VitaminC:
-                    return food.vitaminC;
-                case NutrientType.VitaminD:
-                    return food.vitaminD;
-                case NutrientType.Calcium:
-                    return food.calcium;
-                case NutrientType.Iron:
-                    return food.iron;
-                default:
-                    return 0f;
-            }
         }
     }
 }

@@ -181,7 +181,7 @@ namespace NutriPick.Editor
             instance.transform.localRotation = Quaternion.identity;
             ApplyUnlitMaterials(root);
 
-            var bounds = CalculateBounds(root);
+            var bounds = EditorAssetUtility.CalculateBounds(root);
             var body = root.AddComponent<Rigidbody>();
             body.mass = 0.2f;
             body.linearDamping = 0.4f;
@@ -240,7 +240,7 @@ namespace NutriPick.Editor
             if (existing != null)
                 return existing;
 
-            EnsureFolder("Assets/Materials/Food/Quest");
+            EditorAssetUtility.EnsureFolder("Assets/Materials/Food/Quest");
             var shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null)
             {
@@ -262,7 +262,7 @@ namespace NutriPick.Editor
             if (existing != null)
                 return existing;
 
-            EnsureFolder("Assets/Textures/Food/Quest");
+            EditorAssetUtility.EnsureFolder("Assets/Textures/Food/Quest");
             var color = MaterialColors.TryGetValue(name, out var value)
                 ? value
                 : new Color(0.7f, 0.7f, 0.7f);
@@ -288,33 +288,6 @@ namespace NutriPick.Editor
             }
 
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path))
-                return;
-
-            string parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
-            string name = Path.GetFileName(path);
-            if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent))
-                EnsureFolder(parent);
-            if (!string.IsNullOrEmpty(parent))
-                AssetDatabase.CreateFolder(parent, name);
-        }
-
-        private static Bounds CalculateBounds(GameObject root)
-        {
-            var renderers = root.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0)
-                return new Bounds(Vector3.zero, Vector3.one * 0.1f);
-
-            var bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-                bounds.Encapsulate(renderers[i].bounds);
-
-            var localCenter = root.transform.InverseTransformPoint(bounds.center);
-            return new Bounds(localCenter, bounds.size);
         }
 
         private static FoodData LoadOrCreateFood(FoodSpec spec)

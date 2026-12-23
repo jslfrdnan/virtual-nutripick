@@ -14,6 +14,7 @@ using NutriPick.Nutrition;
 using NutriPick.NPC;
 using NutriPick.Player;
 using NutriPick.UI;
+using NutriPick.Utilities;
 
 namespace NutriPick.Editor
 {
@@ -46,45 +47,36 @@ namespace NutriPick.Editor
             "nasi_putih", "ayam_goreng", "tempe", "sayur_singkong", "ikan_cakalang", "bayam", "tahu"
         };
 
-        private class MatSpec
+        private static readonly Dictionary<string, MaterialSpec> Palette = new()
         {
-            public Color color;
-            public float smoothness;
-            public float metallic;
-            public Color? emission;
-            public bool transparent;
-        }
-
-        private static readonly Dictionary<string, MatSpec> Palette = new()
-        {
-            { "M_Warteg_WallCream", new MatSpec { color = new Color(0.90f, 0.85f, 0.72f), smoothness = 0.10f } },
-            { "M_Warteg_WallWarm", new MatSpec { color = new Color(0.80f, 0.66f, 0.48f), smoothness = 0.10f } },
-            { "M_Warteg_WallLight", new MatSpec { color = new Color(0.96f, 0.92f, 0.82f), smoothness = 0.10f } },
-            { "M_Warteg_Wood", new MatSpec { color = new Color(0.52f, 0.34f, 0.19f), smoothness = 0.18f } },
-            { "M_Warteg_WoodDark", new MatSpec { color = new Color(0.30f, 0.19f, 0.10f), smoothness = 0.18f } },
-            { "M_Warteg_Terracotta", new MatSpec { color = new Color(0.66f, 0.30f, 0.18f), smoothness = 0.14f } },
-            { "M_Warteg_Tile", new MatSpec { color = new Color(0.76f, 0.70f, 0.60f), smoothness = 0.18f } },
-            { "M_Warteg_TileDark", new MatSpec { color = new Color(0.32f, 0.30f, 0.28f), smoothness = 0.18f } },
-            { "M_Warteg_AwningRed", new MatSpec { color = new Color(0.62f, 0.12f, 0.10f), smoothness = 0.06f } },
-            { "M_Warteg_AwningCream", new MatSpec { color = new Color(0.94f, 0.88f, 0.74f), smoothness = 0.06f } },
-            { "M_Warteg_Metal", new MatSpec { color = new Color(0.55f, 0.56f, 0.54f), metallic = 1f, smoothness = 0.65f } },
-            { "M_Warteg_MetalDark", new MatSpec { color = new Color(0.07f, 0.07f, 0.07f), metallic = 0.7f, smoothness = 0.45f } },
-            { "M_Warteg_Glass", new MatSpec { color = new Color(0.55f, 0.72f, 0.70f, 0.32f), smoothness = 0.95f, transparent = true } },
-            { "M_Warteg_Bulb", new MatSpec { color = new Color(1f, 0.80f, 0.45f), smoothness = 0.3f, emission = new Color(1f, 0.62f, 0.25f) * 2.5f } },
-            { "M_Warteg_Leaf", new MatSpec { color = new Color(0.16f, 0.40f, 0.16f), smoothness = 0.08f } },
-            { "M_Warteg_LeafLight", new MatSpec { color = new Color(0.26f, 0.52f, 0.20f), smoothness = 0.08f } },
-            { "M_Warteg_Gas", new MatSpec { color = new Color(0.82f, 0.38f, 0.10f), smoothness = 0.3f } },
-            { "M_Warteg_CrateRed", new MatSpec { color = new Color(0.65f, 0.12f, 0.10f), smoothness = 0.15f } },
-            { "M_Warteg_CrateBlue", new MatSpec { color = new Color(0.10f, 0.24f, 0.45f), smoothness = 0.15f } },
-            { "M_Warteg_Chalkboard", new MatSpec { color = new Color(0.07f, 0.16f, 0.12f), smoothness = 0.08f } },
-            { "M_Warteg_SignGreen", new MatSpec { color = new Color(0.06f, 0.22f, 0.13f), smoothness = 0.15f } },
-            { "M_Warteg_SignGold", new MatSpec { color = new Color(0.84f, 0.64f, 0.22f), metallic = 0.3f, smoothness = 0.45f } },
-            { "M_Warteg_Ceramic", new MatSpec { color = new Color(0.94f, 0.92f, 0.86f), smoothness = 0.32f } },
-            { "M_Warteg_Rice", new MatSpec { color = new Color(0.93f, 0.90f, 0.82f), smoothness = 0.15f } },
-            { "M_Warteg_Concrete", new MatSpec { color = new Color(0.62f, 0.60f, 0.54f), smoothness = 0.12f } },
+            { "M_Warteg_WallCream", new MaterialSpec { color = new Color(0.90f, 0.85f, 0.72f), smoothness = 0.10f } },
+            { "M_Warteg_WallWarm", new MaterialSpec { color = new Color(0.80f, 0.66f, 0.48f), smoothness = 0.10f } },
+            { "M_Warteg_WallLight", new MaterialSpec { color = new Color(0.96f, 0.92f, 0.82f), smoothness = 0.10f } },
+            { "M_Warteg_Wood", new MaterialSpec { color = new Color(0.52f, 0.34f, 0.19f), smoothness = 0.18f } },
+            { "M_Warteg_WoodDark", new MaterialSpec { color = new Color(0.30f, 0.19f, 0.10f), smoothness = 0.18f } },
+            { "M_Warteg_Terracotta", new MaterialSpec { color = new Color(0.66f, 0.30f, 0.18f), smoothness = 0.14f } },
+            { "M_Warteg_Tile", new MaterialSpec { color = new Color(0.76f, 0.70f, 0.60f), smoothness = 0.18f } },
+            { "M_Warteg_TileDark", new MaterialSpec { color = new Color(0.32f, 0.30f, 0.28f), smoothness = 0.18f } },
+            { "M_Warteg_AwningRed", new MaterialSpec { color = new Color(0.62f, 0.12f, 0.10f), smoothness = 0.06f } },
+            { "M_Warteg_AwningCream", new MaterialSpec { color = new Color(0.94f, 0.88f, 0.74f), smoothness = 0.06f } },
+            { "M_Warteg_Metal", new MaterialSpec { color = new Color(0.55f, 0.56f, 0.54f), metallic = 1f, smoothness = 0.65f } },
+            { "M_Warteg_MetalDark", new MaterialSpec { color = new Color(0.07f, 0.07f, 0.07f), metallic = 0.7f, smoothness = 0.45f } },
+            { "M_Warteg_Glass", new MaterialSpec { color = new Color(0.55f, 0.72f, 0.70f, 0.32f), smoothness = 0.95f, transparent = true } },
+            { "M_Warteg_Bulb", new MaterialSpec { color = new Color(1f, 0.80f, 0.45f), smoothness = 0.3f, emission = new Color(1f, 0.62f, 0.25f) * 2.5f } },
+            { "M_Warteg_Leaf", new MaterialSpec { color = new Color(0.16f, 0.40f, 0.16f), smoothness = 0.08f } },
+            { "M_Warteg_LeafLight", new MaterialSpec { color = new Color(0.26f, 0.52f, 0.20f), smoothness = 0.08f } },
+            { "M_Warteg_Gas", new MaterialSpec { color = new Color(0.82f, 0.38f, 0.10f), smoothness = 0.3f } },
+            { "M_Warteg_CrateRed", new MaterialSpec { color = new Color(0.65f, 0.12f, 0.10f), smoothness = 0.15f } },
+            { "M_Warteg_CrateBlue", new MaterialSpec { color = new Color(0.10f, 0.24f, 0.45f), smoothness = 0.15f } },
+            { "M_Warteg_Chalkboard", new MaterialSpec { color = new Color(0.07f, 0.16f, 0.12f), smoothness = 0.08f } },
+            { "M_Warteg_SignGreen", new MaterialSpec { color = new Color(0.06f, 0.22f, 0.13f), smoothness = 0.15f } },
+            { "M_Warteg_SignGold", new MaterialSpec { color = new Color(0.84f, 0.64f, 0.22f), metallic = 0.3f, smoothness = 0.45f } },
+            { "M_Warteg_Ceramic", new MaterialSpec { color = new Color(0.94f, 0.92f, 0.86f), smoothness = 0.32f } },
+            { "M_Warteg_Rice", new MaterialSpec { color = new Color(0.93f, 0.90f, 0.82f), smoothness = 0.15f } },
+            { "M_Warteg_Concrete", new MaterialSpec { color = new Color(0.62f, 0.60f, 0.54f), smoothness = 0.12f } },
         };
 
-        private static readonly Dictionary<string, Material> Materials = new();
+        private static Dictionary<string, Material> Materials = new();
         private static readonly HashSet<string> MissingMaterials = new();
         private static TMP_FontAsset font;
         private static LevelDefinition level;
@@ -117,93 +109,16 @@ namespace NutriPick.Editor
 
         private static void ConfigureModelImporters()
         {
-            var paths = new[] { ShellFbx, CounterFbx, FurnitureFbx, PropsFbx };
-
-            foreach (var path in paths)
-            {
-                if (!File.Exists(path))
-                {
-                    Debug.LogError($"[Scene2Warteg] Missing FBX: {path}");
-                    continue;
-                }
-
-                var importer = AssetImporter.GetAtPath(path) as ModelImporter;
-                if (importer == null)
-                    continue;
-
-                importer.globalScale = 1f;
-                importer.useFileScale = true;
-                importer.importCameras = false;
-                importer.importLights = false;
-                importer.importAnimation = false;
-                importer.animationType = ModelImporterAnimationType.None;
-                importer.importBlendShapes = false;
-                importer.generateSecondaryUV = false;
-                importer.meshCompression = ModelImporterMeshCompression.Off;
-                importer.isReadable = false;
-                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
-                importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
-                importer.SaveAndReimport();
-            }
+            foreach (var path in new[] { ShellFbx, CounterFbx, FurnitureFbx, PropsFbx })
+                EditorAssetUtility.ConfigureStaticModelImporter(path, false, "Scene2Warteg");
         }
 
         private static void EnsureMaterials()
         {
-            if (!AssetDatabase.IsValidFolder("Assets/Materials/Warteg"))
-                AssetDatabase.CreateFolder("Assets/Materials", "Warteg");
-
-            var litShader = Shader.Find("Universal Render Pipeline/Lit");
-            if (litShader == null)
-            {
-                Debug.LogError("[Scene2Warteg] URP Lit shader not found.");
-                return;
-            }
-
-            foreach (var pair in Palette)
-            {
-                var path = $"Assets/Materials/Warteg/{pair.Key}.mat";
-                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-                if (material == null)
-                {
-                    material = new Material(litShader);
-                    AssetDatabase.CreateAsset(material, path);
-                }
-
-                material.shader = litShader;
-                material.SetColor("_BaseColor", pair.Value.color);
-                material.SetFloat("_Metallic", pair.Value.metallic);
-                material.SetFloat("_Smoothness", pair.Value.smoothness);
-
-                if (pair.Value.transparent)
-                {
-                    material.SetFloat("_Surface", 1f);
-                    material.SetFloat("_Blend", 0f);
-                    material.SetFloat("_AlphaClip", 0f);
-                    material.SetFloat("_ZWrite", 0f);
-                    material.SetOverrideTag("RenderType", "Transparent");
-                    material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
-                    material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
-                    material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                    material.renderQueue = (int)RenderQueue.Transparent;
-                    material.SetShaderPassEnabled("ShadowCaster", false);
-                }
-
-                if (pair.Value.emission.HasValue)
-                {
-                    material.EnableKeyword("_EMISSION");
-                    material.SetColor("_EmissionColor", pair.Value.emission.Value);
-                    material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-                }
-
-                EditorUtility.SetDirty(material);
-                Materials[pair.Key] = material;
-            }
-
+            Materials = EditorAssetUtility.EnsureUrpMaterials("Assets/Materials/Warteg", Palette, logTag: "Scene2Warteg");
             font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             if (font == null)
                 Debug.LogError($"[Scene2Warteg] Missing TMP font: {FontPath}");
-
-            AssetDatabase.SaveAssets();
         }
 
         private static void EnsureLevel()
@@ -289,7 +204,7 @@ namespace NutriPick.Editor
             var display = CreateFoodDisplay(warteg.transform);
             var plateObject = CreateServingStation(warteg.transform);
             var plateController = plateObject.GetComponent<PlateController>();
-            var serveStation = FindDeepChild(warteg.transform, "ServeStation").GetComponent<ServeStation>();
+            var serveStation = warteg.transform.FindDeepChild("ServeStation").GetComponent<ServeStation>();
 
             CreateNpcCast(warteg.transform);
 
@@ -308,33 +223,7 @@ namespace NutriPick.Editor
             var flowObject = new GameObject("LevelFlow");
             var flow = flowObject.AddComponent<LevelFlowController>();
 
-            flow.level = level;
-            flow.rules = rules;
-            flow.plate = plateController;
-            flow.stands = new[] { display };
-            flow.serveStation = serveStation;
-            flow.player = player;
-            flow.input = playerObject.GetComponent<GamepadInput>();
-            flow.reticle = reticle;
-            flow.foodCards = hud.GetComponentInChildren<FoodCardGridPresenter>(true);
-            flow.mealStatus = hud.GetComponentInChildren<MealStatusBarPresenter>(true);
-            flow.prompt = hud.GetComponentInChildren<InteractionPrompt>(true);
-            flow.infoCard = hud.GetComponentInChildren<FoodInfoCardPresenter>(true);
-            flow.questSelect = hud.GetComponentInChildren<QuestSelectPresenter>(true);
-            flow.campaignSummary = hud.GetComponentInChildren<CampaignSummaryPresenter>(true);
-            flow.questOptions = QuestDataBuilder.LoadQuests();
-            flow.finalResult = hud.GetComponentInChildren<FinalResultPresenter>(true);
-            flow.pausePanel = FindDeepChild(hud.transform, "PausePanel")?.gameObject;
-            flow.pauseMessage = FindDeepChild(hud.transform, "PauseMessage")?.GetComponent<TMP_Text>();
-            flow.pauseResumeButton = FindDeepChild(hud.transform, "ResumeButton")?.GetComponent<Button>();
-            flow.pauseQuitButton = FindDeepChild(hud.transform, "QuitButton")?.GetComponent<Button>();
-
-            reticle.flow = flow;
-            reticle.plate = plateController;
-            reticle.serveStation = serveStation;
-            reticle.infoCard = flow.infoCard;
-            reticle.foodCards = flow.foodCards;
-            reticle.prompt = flow.prompt;
+            EditorSceneUtility.WireCampaignScene(flow, reticle, player, hud, level, rules, plateController, new[] { display }, serveStation);
 
             ConfigureLighting(root.transform);
 
@@ -710,38 +599,8 @@ namespace NutriPick.Editor
 
         private static GameObject PlaceNpc(
             Transform parent, string prefabName, string name, Vector3 position, float yaw,
-            string role, string clip, bool apron, bool cap, float phase)
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{NpcFolder}/{prefabName}.prefab");
-            if (prefab == null)
-            {
-                Debug.LogError($"[Scene2Warteg] Missing NPC prefab {prefabName}.");
-                return null;
-            }
-
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-            instance.name = name;
-            instance.transform.localPosition = position;
-            instance.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-
-            NpcKitBuilder.ConfigureRole(instance, apron, cap);
-
-            var marker = instance.GetComponent<NpcMarker>();
-            if (marker != null)
-            {
-                marker.role = role;
-                marker.seated = role == "Diner";
-            }
-
-            var animator = instance.GetComponent<NpcAnimator>();
-            if (animator != null)
-            {
-                animator.defaultState = clip;
-                animator.phaseOffset = phase;
-            }
-
-            return instance;
-        }
+            string role, string clip, bool apron, bool cap, float phase) =>
+            EditorSceneUtility.PlaceNpc(parent, prefabName, name, position, yaw, role, clip, apron, cap, role == "Diner", phase, logTag: "Scene2Warteg");
 
         private static void HideNamed(Transform root, string prefix)
         {
@@ -775,88 +634,18 @@ namespace NutriPick.Editor
             return new Vector3((portion - (count - 1) * 0.5f) * step, 0f, 0f);
         }
 
-        private static GameObject InstantiateModel(string path, Transform parent, string name, Vector3 localPosition, Quaternion localRotation)
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (asset == null)
-            {
-                Debug.LogError($"[Scene2Warteg] Missing model: {path}");
-                return null;
-            }
-
-            var wrapper = new GameObject(name);
-            wrapper.transform.SetParent(parent, false);
-            wrapper.transform.localPosition = localPosition;
-            wrapper.transform.localRotation = localRotation;
-            wrapper.transform.localScale = Vector3.one;
-
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, wrapper.transform);
-            instance.name = "Model";
-            RemapMaterials(instance);
-            return wrapper;
-        }
-
-        private static void RemapMaterials(GameObject root)
-        {
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
-            {
-                var materials = renderer.sharedMaterials;
-                for (int index = 0; index < materials.Length; index++)
-                {
-                    if (materials[index] == null)
-                        continue;
-
-                    var key = NormalizeMaterialName(materials[index].name);
-                    if (key == "M_Home_Ceramic")
-                        key = "M_Warteg_Ceramic";
-
-                    if (Materials.TryGetValue(key, out var replacement))
-                    {
-                        materials[index] = replacement;
-                    }
-                    else if (MissingMaterials.Add(key))
-                    {
-                        Debug.LogWarning($"[Scene2Warteg] No URP material for '{key}' on {renderer.name}.");
-                    }
-                }
-
-                renderer.sharedMaterials = materials;
-            }
-        }
-
-        private static string NormalizeMaterialName(string name)
-        {
-            return name.Replace(" (Instance)", string.Empty).Split('.')[0].Trim();
-        }
+        private static GameObject InstantiateModel(string path, Transform parent, string name, Vector3 localPosition, Quaternion localRotation) =>
+            EditorSceneUtility.InstantiateModel(
+                path, parent, name, localPosition, localRotation, Materials,
+                wrap: true,
+                materialKeyResolver: key => key == "M_Home_Ceramic" ? "M_Warteg_Ceramic" : key,
+                missingLog: MissingMaterials,
+                logTag: "Scene2Warteg");
 
         private static TextMeshPro CreateWorldText(
             Transform parent, string name, string text, Vector3 localPosition, Quaternion localRotation,
-            float scale, float fontSize, Color color, TextAlignmentOptions alignment)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPosition;
-            go.transform.localRotation = localRotation;
-            go.transform.localScale = Vector3.one * scale;
-
-            var tmp = go.AddComponent<TextMeshPro>();
-            if (font != null)
-            {
-                tmp.font = font;
-                tmp.fontSharedMaterial = font.material;
-            }
-
-            tmp.text = text;
-            tmp.fontSize = fontSize;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.alignment = alignment;
-            tmp.color = color;
-            tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            tmp.overflowMode = TextOverflowModes.Overflow;
-            tmp.rectTransform.sizeDelta = new Vector2(20f, 4f);
-            tmp.raycastTarget = false;
-            return tmp;
-        }
+            float scale, float fontSize, Color color, TextAlignmentOptions alignment) =>
+            EditorSceneUtility.CreateWorldText(parent, name, text, font, localPosition, localRotation, scale, fontSize, color, alignment);
 
         private static void ConfigureLighting(Transform root)
         {
@@ -911,69 +700,18 @@ namespace NutriPick.Editor
             DynamicGI.UpdateEnvironment();
         }
 
-        private static void AddPointLight(Transform parent, string name, Vector3 position, float range, float intensity)
-        {
-            var lightObject = new GameObject(name);
-            lightObject.transform.SetParent(parent, false);
-            lightObject.transform.localPosition = position;
-            var light = lightObject.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.range = range;
-            light.intensity = intensity;
-            light.color = new Color(1f, 0.76f, 0.50f);
-            light.shadows = LightShadows.None;
-        }
+        private static void AddPointLight(Transform parent, string name, Vector3 position, float range, float intensity) =>
+            EditorSceneUtility.AddPointLight(parent, name, position, new Color(1f, 0.76f, 0.50f), range, intensity);
 
         private static void GroundBox(Transform parent, string name, Vector3 position, Vector3 size, string materialKey, bool collider)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = size;
-
-            if (Materials.TryGetValue(materialKey, out var material))
-                go.GetComponent<Renderer>().sharedMaterial = material;
-
-            if (!collider)
-                Object.DestroyImmediate(go.GetComponent<BoxCollider>());
+            Materials.TryGetValue(materialKey, out var material);
+            EditorSceneUtility.CreateGroundBox(parent, name, position, size, material, collider);
         }
 
-        private static BoxCollider AddBox(Transform parent, string name, Vector3 center, Vector3 size)
-        {
-            var colliderObject = new GameObject(name);
-            colliderObject.transform.SetParent(parent, false);
-            var collider = colliderObject.AddComponent<BoxCollider>();
-            collider.center = center;
-            collider.size = size;
-            return collider;
-        }
+        private static BoxCollider AddBox(Transform parent, string name, Vector3 center, Vector3 size) =>
+            EditorSceneUtility.AddBoxCollider(parent, name, center, size);
 
-        private static void UpdateBuildSettings()
-        {
-            var scenes = EditorBuildSettings.scenes
-                .Where(scene => File.Exists(scene.path) && scene.path != ScenePath && !scene.path.EndsWith("Level02_Padang.unity"))
-                .ToList();
-
-            var mainIndex = scenes.FindIndex(scene => scene.path == "Assets/Scenes/MainVR.unity");
-            scenes.Insert(mainIndex >= 0 ? mainIndex + 1 : 0, new EditorBuildSettingsScene(ScenePath, true));
-
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
-
-        private static Transform FindDeepChild(Transform parent, string name)
-        {
-            if (parent.name == name)
-                return parent;
-
-            foreach (Transform child in parent)
-            {
-                var result = FindDeepChild(child, name);
-                if (result != null)
-                    return result;
-            }
-
-            return null;
-        }
+        private static void UpdateBuildSettings() => EditorSceneUtility.EnsureCampaignBuildSettings();
     }
 }

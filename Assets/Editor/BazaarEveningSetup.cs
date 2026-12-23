@@ -88,11 +88,6 @@ namespace NutriPick.Editor
             light.intensity = intensity;
         }
 
-        private static void EnsureScene()
-        {
-            var scene = SceneManager.GetActiveScene();
-            if (scene.path != ScenePath)
-                EditorSceneManager.OpenScene(ScenePath);
-        }
+        private static void EnsureScene() => EditorSceneUtility.OpenOrEnsureScene(ScenePath);
     }
 }

@@ -4,9 +4,9 @@ namespace NutriPick.Nutrition
 {
     public static class FoodClassifier
     {
-        public static FoodHealthLabel Resolve(FoodData food, NutritionRules rules)
+        public static FoodHealthLabel Resolve(FoodData food, NutritionRules rules = null)
         {
-            if (food == null || rules == null)
+            if (food == null)
                 return FoodHealthLabel.LessHealthy;
 
             if (food.healthyOverride == HealthyOverride.ForceHealthy)
@@ -15,14 +15,18 @@ namespace NutriPick.Nutrition
             if (food.healthyOverride == HealthyOverride.ForceLessHealthy)
                 return FoodHealthLabel.LessHealthy;
 
+            float sugarMax = rules != null ? rules.healthySugarMax : NutritionRules.DefaultHealthySugarMax;
+            float sodiumMax = rules != null ? rules.healthySodiumMax : NutritionRules.DefaultHealthySodiumMax;
+            float drinkSugarMax = rules != null ? rules.healthyDrinkSugarMax : NutritionRules.DefaultHealthyDrinkSugarMax;
+
             bool isSnackOnly = food.HasCategory(FoodCompositionCategory.Snack)
                 && !food.HasCategory(FoodCompositionCategory.Vegetable)
                 && !food.HasCategory(FoodCompositionCategory.Fruit);
 
-            bool isSugaryDrink = food.isDrink && food.addedSugar > rules.healthyDrinkSugarMax;
+            bool isSugaryDrink = food.isDrink && food.addedSugar > drinkSugarMax;
 
-            if (food.addedSugar > rules.healthySugarMax ||
-                food.sodium > rules.healthySodiumMax ||
+            if (food.addedSugar > sugarMax ||
+                food.sodium > sodiumMax ||
                 food.processing == ProcessingLevel.UltraProcessed ||
                 food.isFried ||
                 isSnackOnly ||

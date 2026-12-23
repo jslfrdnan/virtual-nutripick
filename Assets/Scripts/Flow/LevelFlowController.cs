@@ -1,11 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
-using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 using NutriPick.Content;
 using NutriPick.Interaction;
 using NutriPick.Nutrition;
@@ -28,20 +24,19 @@ namespace NutriPick.Flow
         public ReticleInteractor reticle;
         public HeldFoodCarrier carrier;
         public GamepadInput input;
-        public InteractionPrompt prompt;
-        public FoodInfoCardPresenter infoCard;
-        public FoodCardGridPresenter foodCards;
-        public MealStatusBarPresenter mealStatus;
-        public FinalResultPresenter finalResult;
-        public StartGuidePresenter startGuide;
-        public QuestSelectPresenter questSelect;
-        public CampaignSummaryPresenter campaignSummary;
+        public HudRoot hud;
         public QuestDefinition quest;
         public QuestDefinition[] questOptions;
-        public GameObject pausePanel;
-        public TMP_Text pauseMessage;
-        public Button pauseResumeButton;
-        public Button pauseQuitButton;
+
+        public InteractionPrompt prompt => hud != null ? hud.prompt : null;
+        public FoodInfoCardPresenter infoCard => hud != null ? hud.infoCard : null;
+        public FoodCardGridPresenter foodCards => hud != null ? hud.foodCards : null;
+        public MealStatusBarPresenter mealStatus => hud != null ? hud.mealStatus : null;
+        public FinalResultPresenter finalResult => hud != null ? hud.finalResult : null;
+        public StartGuidePresenter startGuide => hud != null ? hud.startGuide : null;
+        public QuestSelectPresenter questSelect => hud != null ? hud.questSelect : null;
+        public CampaignSummaryPresenter campaignSummary => hud != null ? hud.campaignSummary : null;
+        public PauseMenuPresenter pauseMenu => hud != null ? hud.pauseMenu : null;
 
         public bool IsPaused { get; private set; }
         public bool IsReportOpen { get; private set; }
@@ -49,8 +44,8 @@ namespace NutriPick.Flow
         public GamepadInput Input => input;
         public QuestDefinition Quest => quest;
 
-        private Button pauseHelpButton;
-        private TMP_Text sprintIndicator;
+        private readonly List<FoodData> previewBuffer = new List<FoodData>(8);
+        private string lastPauseMessage = "Permainan dijeda";
         private bool introFromPause;
         private bool isServing;
         private bool disconnectPaused;
@@ -67,34 +62,7 @@ namespace NutriPick.Flow
                 return;
             }
 
-            if (player == null)
-                player = FindAnyObjectByType<FirstPersonController>();
-            if (input == null && player != null)
-                input = player.GetComponent<GamepadInput>();
-            if (reticle == null)
-                reticle = FindAnyObjectByType<ReticleInteractor>();
-            if (carrier == null && player != null)
-                carrier = player.GetComponent<HeldFoodCarrier>();
-            if (carrier == null)
-                carrier = FindAnyObjectByType<HeldFoodCarrier>();
-            if (plate == null)
-                plate = FindAnyObjectByType<PlateController>();
-            if (serveStation == null)
-                serveStation = FindAnyObjectByType<ServeStation>();
-            if (prompt == null)
-                prompt = FindAnyObjectByType<InteractionPrompt>();
-            if (infoCard == null)
-                infoCard = FindAnyObjectByType<FoodInfoCardPresenter>();
-            if (startGuide == null)
-                startGuide = FindHudPresenter<StartGuidePresenter>();
-            if (questSelect == null)
-                questSelect = FindHudPresenter<QuestSelectPresenter>();
-            if (campaignSummary == null)
-                campaignSummary = FindHudPresenter<CampaignSummaryPresenter>();
-
-            var hud = GameObject.Find("FigmaHUD");
-            if (hud != null && sprintIndicator == null)
-                sprintIndicator = FindDeepChild(hud.transform, "SprintIndicator")?.GetComponent<TMP_Text>();
+            ResolveSceneReferences();
 
             var session = GameSession.EnsureExists();
             session.BeginLevel(level.levelIndex);
@@ -110,60 +78,40 @@ namespace NutriPick.Flow
 
             if (carrier != null)
                 carrier.Changed += RefreshPreview;
-
             if (plate != null)
                 plate.PlateChanged += OnPlateChanged;
-
             if (serveStation != null)
                 serveStation.onServe.AddListener(TryServe);
 
-            if (pauseResumeButton != null)
-                pauseResumeButton.onClick.AddListener(Resume);
-            if (pauseQuitButton != null)
-                pauseQuitButton.onClick.AddListener(Quit);
-
-            if (pausePanel != null)
-            {
-                var help = FindDeepChild(pausePanel.transform, "HelpButton");
-                if (help != null)
-                {
-                    pauseHelpButton = help.GetComponent<Button>();
-                    if (pauseHelpButton != null)
-                    {
-                        pauseHelpButton.onClick.RemoveListener(ShowGuideFromPause);
-                        pauseHelpButton.onClick.AddListener(ShowGuideFromPause);
-                    }
-                }
-            }
-
-            if (pausePanel != null)
-                pausePanel.SetActive(false);
-            if (finalResult != null)
-                finalResult.Hide();
-            if (infoCard != null)
-                infoCard.Hide();
-            if (prompt != null)
-                prompt.Hide();
-            if (questSelect != null)
-                questSelect.Hide();
-            if (campaignSummary != null)
-                campaignSummary.Hide();
-            startGuide?.Hide();
-            if (sprintIndicator != null)
-                sprintIndicator.gameObject.SetActive(false);
+            hud?.HideAllOverlays();
 
             if (level.levelIndex == 1 && startGuide != null && !session.HasSeenIntro)
-            {
                 OpenStartGuide(false);
-            }
             else if (!session.HasQuest && questSelect != null)
-            {
                 OpenQuestSelect();
-            }
             else
-            {
                 StartLevel();
-            }
+        }
+
+        private void ResolveSceneReferences()
+        {
+            if (player == null)
+                player = FindAnyObjectByType<FirstPersonController>();
+            if (input == null && player != null)
+                input = player.GetComponent<GamepadInput>();
+            if (reticle == null)
+                reticle = FindAnyObjectByType<ReticleInteractor>();
+            if (carrier == null && player != null)
+                carrier = player.GetComponent<HeldFoodCarrier>();
+            if (carrier == null)
+                carrier = FindAnyObjectByType<HeldFoodCarrier>();
+            if (plate == null)
+                plate = FindAnyObjectByType<PlateController>();
+            if (serveStation == null)
+                serveStation = FindAnyObjectByType<ServeStation>();
+            if (hud == null)
+                hud = FindFirstObjectByType<HudRoot>(FindObjectsInactive.Include);
+            hud?.ResolveMissingReferences();
         }
 
         public void StartLevel()
@@ -179,18 +127,126 @@ namespace NutriPick.Flow
                 questSelect.Hide();
 
             levelStarted = true;
-            if (player != null)
-                player.SetControlEnabled(true);
-            if (reticle != null)
-                reticle.enabled = true;
+            SetInteractionEnabled(true);
 
-            if (foodCards != null)
-                foodCards.Bind(level.foodPool, rules);
-            if (mealStatus != null)
-                mealStatus.SetNeutral(quest, level.levelIndex);
-            SetGameplayHudVisible(true);
+            foodCards?.Bind(level.foodPool, rules);
+            mealStatus?.SetNeutral(quest, level.levelIndex);
+            hud?.SetGameplayHudVisible(true);
 
             OnPlateChanged();
+        }
+
+        public void RebindLevel(LevelDefinition definition)
+        {
+            if (definition == null)
+                return;
+
+            level = definition;
+            ApplyQuestToPlate();
+            foodCards?.Bind(definition.foodPool, rules);
+            mealStatus?.SetNeutral(quest, definition.levelIndex);
+            OnPlateChanged();
+        }
+
+        public void TryServe()
+        {
+            if (!levelStarted)
+                return;
+
+            ServeInternal();
+        }
+
+        public void Pause(bool force, string message)
+        {
+            if (IsPaused && !force)
+                return;
+
+            IsPaused = true;
+            lastPauseMessage = message;
+            SetInteractionEnabled(false);
+            prompt?.Hide();
+            hud?.SetSprintVisible(false);
+            pauseMenu?.Show(message, Resume, ShowGuideFromPause, Quit);
+        }
+
+        public void Resume()
+        {
+            IsPaused = false;
+            pauseMenu?.Hide();
+            SetInteractionEnabled(true);
+            hud?.SetGameplayHudVisible(true);
+        }
+
+        public string GetServeReason()
+        {
+            if (plate == null)
+                return "A: Sajikan";
+
+            if (plate.CanServe(out var reason))
+            {
+                InvalidateServeHint();
+                return "A: Sajikan";
+            }
+
+            if (serveHintDirty || string.IsNullOrEmpty(serveHint))
+            {
+                serveHint = QuestHintBuilder.Build(
+                    plate.Evaluation, level, plate.Foods, plate.RequiredItems);
+                if (string.IsNullOrWhiteSpace(serveHint))
+                    serveHint = reason;
+                serveHintDirty = false;
+            }
+
+            return serveHint;
+        }
+
+        private void Update()
+        {
+            hud?.SetSprintVisible(
+                levelStarted && !IsPaused && !IsReportOpen && player != null && player.IsSprinting);
+
+            if (!levelStarted || input == null)
+                return;
+
+            if (IsPaused)
+            {
+                if (input.PausePressed)
+                    Resume();
+                return;
+            }
+
+            if (IsReportOpen)
+                return;
+
+            if (input.PausePressed)
+            {
+                Pause(false, "Permainan dijeda");
+                return;
+            }
+
+            if (input.GamepadConnected)
+            {
+                disconnectPaused = false;
+            }
+            else if (input.HadGamepad && !disconnectPaused)
+            {
+                disconnectPaused = true;
+                Pause(true, "Controller terputus. Sambungkan kembali atau gunakan keyboard.");
+                return;
+            }
+
+            if (input.ServePressed)
+                TryServe();
+        }
+
+        private void OnDestroy()
+        {
+            if (plate != null)
+                plate.PlateChanged -= OnPlateChanged;
+            if (carrier != null)
+                carrier.Changed -= RefreshPreview;
+            if (serveStation != null)
+                serveStation.onServe.RemoveListener(TryServe);
         }
 
         private void ApplyQuestToPlate()
@@ -198,10 +254,11 @@ namespace NutriPick.Flow
             if (plate == null)
                 return;
 
-            plate.quest = quest;
-            plate.questLevelIndex = level != null ? level.levelIndex : 1;
-            plate.minItems = ResolvePlateMinItems();
-            plate.requiresDrink = level != null && level.requiresDrink;
+            plate.ConfigureQuest(
+                quest,
+                level != null ? level.levelIndex : 1,
+                ResolvePlateMinItems(),
+                level != null && level.requiresDrink);
             plate.SetVisualScale(quest != null ? quest.plateScale : 1f);
             InvalidateServeHint();
         }
@@ -241,16 +298,21 @@ namespace NutriPick.Flow
             return null;
         }
 
-        private void SetGameplayHudVisible(bool visible)
+        private QuestDefinition ResolveQuestForDisplay()
         {
-            if (foodCards != null)
-                foodCards.gameObject.SetActive(visible);
-            if (mealStatus != null)
-                mealStatus.gameObject.SetActive(visible);
-            if (prompt != null)
-                prompt.gameObject.SetActive(visible);
-            if (infoCard != null)
-                infoCard.gameObject.SetActive(visible);
+            if (quest != null)
+                return quest;
+            if (GameSession.Instance != null && GameSession.Instance.HasQuest)
+                return GameSession.Instance.quest;
+            return ResolveDefaultQuest();
+        }
+
+        private void SetInteractionEnabled(bool enabled)
+        {
+            if (player != null)
+                player.SetControlEnabled(enabled);
+            if (reticle != null)
+                reticle.enabled = enabled;
         }
 
         private void OpenStartGuide(bool fromPause)
@@ -265,52 +327,13 @@ namespace NutriPick.Flow
             }
 
             introFromPause = fromPause;
-            if (pausePanel != null)
-                pausePanel.SetActive(false);
-            if (player != null)
-                player.SetControlEnabled(false);
-            if (reticle != null)
-                reticle.enabled = false;
-            if (prompt != null)
-                prompt.Hide();
-            SetGameplayHudVisible(false);
+            pauseMenu?.Hide();
+            SetInteractionEnabled(false);
+            prompt?.Hide();
+            hud?.SetGameplayHudVisible(false);
 
-            startGuide.SetQuestSummary(BuildQuestSummary());
+            startGuide.SetQuestSummary(QuestSummaryFormatter.Build(ResolveQuestForDisplay(), level.levelIndex));
             startGuide.Show(OnStartGuideClosed);
-        }
-
-        private string BuildQuestSummary()
-        {
-            var activeQuest = ResolveQuestForDisplay();
-            if (activeQuest == null || activeQuest.levels == null)
-                return "QUEST\nPilih kelompok saat game dimulai.";
-
-            int index = Mathf.Clamp(level.levelIndex - 1, 0, activeQuest.levels.Length - 1);
-            var tasks = activeQuest.levels[index];
-            var builder = new StringBuilder();
-            builder.Append("QUEST AKTIF\n");
-            builder.Append(activeQuest.displayName).Append(" · usia ").Append(activeQuest.ageRange).Append('\n');
-            builder.Append(tasks != null ? tasks.label.ToUpperInvariant() : "LEVEL").Append('\n');
-            if (tasks != null)
-            {
-                builder.Append(QuestEvaluator.CategoryLabel(tasks.requiredA)).Append(" + ");
-                builder.Append(QuestEvaluator.CategoryLabel(tasks.requiredB)).Append('\n');
-                builder.Append(QuestEvaluator.NutrientLabel(tasks.targetA.nutrient)).Append(" ≥ ");
-                builder.Append(QuestEvaluator.FormatAmount(tasks.targetA.minimum, tasks.targetA.nutrient)).Append('\n');
-                builder.Append(QuestEvaluator.NutrientLabel(tasks.targetB.nutrient)).Append(" ≥ ");
-                builder.Append(QuestEvaluator.FormatAmount(tasks.targetB.minimum, tasks.targetB.nutrient));
-            }
-
-            return builder.ToString();
-        }
-
-        private QuestDefinition ResolveQuestForDisplay()
-        {
-            if (quest != null)
-                return quest;
-            if (GameSession.Instance != null && GameSession.Instance.HasQuest)
-                return GameSession.Instance.quest;
-            return ResolveDefaultQuest();
         }
 
         private void ShowGuideFromPause()
@@ -326,10 +349,7 @@ namespace NutriPick.Flow
             if (introFromPause)
             {
                 introFromPause = false;
-                if (pausePanel != null)
-                    pausePanel.SetActive(true);
-                ConfigurePauseButtons();
-                SelectPauseResume();
+                pauseMenu?.Show(lastPauseMessage, Resume, ShowGuideFromPause, Quit);
                 return;
             }
 
@@ -348,14 +368,9 @@ namespace NutriPick.Flow
                 return;
             }
 
-            if (player != null)
-                player.SetControlEnabled(false);
-            if (reticle != null)
-                reticle.enabled = false;
-            if (prompt != null)
-                prompt.Hide();
-            SetGameplayHudVisible(false);
-
+            SetInteractionEnabled(false);
+            prompt?.Hide();
+            hud?.SetGameplayHudVisible(false);
             questSelect.Show(questOptions, OnQuestChosen);
         }
 
@@ -370,93 +385,6 @@ namespace NutriPick.Flow
             StartLevel();
         }
 
-        private static T FindHudPresenter<T>() where T : Component
-        {
-            var hud = GameObject.Find("FigmaHUD");
-            if (hud != null)
-            {
-                var found = hud.GetComponentInChildren<T>(true);
-                if (found != null)
-                    return found;
-            }
-
-            return Object.FindFirstObjectByType<T>(FindObjectsInactive.Include);
-        }
-
-        private static Transform FindDeepChild(Transform parent, string name)
-        {
-            foreach (var child in parent.GetComponentsInChildren<Transform>(true))
-            {
-                if (child.name == name)
-                    return child;
-            }
-
-            return null;
-        }
-
-        public void RebindLevel(LevelDefinition definition)
-        {
-            if (definition == null)
-                return;
-
-            level = definition;
-            ApplyQuestToPlate();
-            if (foodCards != null)
-                foodCards.Bind(definition.foodPool, rules);
-            if (mealStatus != null)
-                mealStatus.SetNeutral(quest, definition.levelIndex);
-            OnPlateChanged();
-        }
-
-        private void Update()
-        {
-            if (sprintIndicator != null)
-                sprintIndicator.gameObject.SetActive(levelStarted && !IsPaused && !IsReportOpen && player != null && player.IsSprinting);
-
-            if (!levelStarted)
-                return;
-            if (input == null)
-                return;
-
-            if (IsPaused)
-            {
-                if (input.PausePressed)
-                    Resume();
-                return;
-            }
-
-            if (IsReportOpen)
-                return;
-
-            if (input.PausePressed)
-            {
-                Pause(false, "Permainan dijeda");
-                return;
-            }
-
-            if (input.GamepadConnected)
-                disconnectPaused = false;
-            else if (input.HadGamepad && !disconnectPaused)
-            {
-                disconnectPaused = true;
-                Pause(true, "Controller terputus. Sambungkan kembali atau gunakan keyboard.");
-                return;
-            }
-
-            if (input.ServePressed)
-                TryServe();
-        }
-
-        private void OnDestroy()
-        {
-            if (plate != null)
-                plate.PlateChanged -= OnPlateChanged;
-            if (carrier != null)
-                carrier.Changed -= RefreshPreview;
-            if (serveStation != null)
-                serveStation.onServe.RemoveListener(TryServe);
-        }
-
         private void OnPlateChanged()
         {
             InvalidateServeHint();
@@ -468,27 +396,20 @@ namespace NutriPick.Flow
             if (level == null)
                 return;
 
-            var foods = new List<FoodData>();
+            previewBuffer.Clear();
             if (plate != null)
             {
-                foreach (var food in plate.Foods)
-                    foods.Add(food);
+                var plated = plate.Foods;
+                for (int i = 0; i < plated.Count; i++)
+                    previewBuffer.Add(plated[i]);
             }
 
             bool hasRoom = plate == null || plate.Count < plate.Capacity;
             if (hasRoom && carrier != null && carrier.Current != null && carrier.Current.data != null)
-                foods.Add(carrier.Current.data);
+                previewBuffer.Add(carrier.Current.data);
 
-            var evaluation = QuestEvaluator.Evaluate(foods, quest, level.levelIndex);
-            if (mealStatus != null)
-                mealStatus.SetEvaluation(evaluation);
-        }
-
-        public void TryServe()
-        {
-            if (!levelStarted)
-                return;
-            ServeInternal();
+            var evaluation = QuestEvaluator.Evaluate(previewBuffer, quest, level.levelIndex);
+            mealStatus?.SetEvaluation(evaluation);
         }
 
         private void ServeInternal()
@@ -498,27 +419,21 @@ namespace NutriPick.Flow
 
             if (!plate.CanServe(out _))
             {
-                if (prompt != null)
-                    prompt.Show(GetServeReason());
+                prompt?.Show(GetServeReason());
                 return;
             }
 
             isServing = true;
             plate.Lock();
-            if (serveStation != null)
-                serveStation.SetEnabled(false);
-            if (prompt != null)
-                prompt.Hide();
-            if (infoCard != null)
-                infoCard.Hide();
+            serveStation?.SetEnabled(false);
+            prompt?.Hide();
+            infoCard?.Hide();
 
-            var foods = new List<FoodData>(plate.Foods);
             SfxPlayer.Instance?.PlayServe();
 
-            var evaluation = QuestEvaluator.Evaluate(foods, quest, level.levelIndex);
+            var evaluation = QuestEvaluator.Evaluate(plate.Foods, quest, level.levelIndex);
             GameSession.Instance.RecordResult(level.levelIndex, evaluation);
-            if (mealStatus != null)
-                mealStatus.SetEvaluation(evaluation);
+            mealStatus?.SetEvaluation(evaluation);
 
             StartCoroutine(ShowReportAfterDelay(evaluation));
         }
@@ -528,12 +443,8 @@ namespace NutriPick.Flow
             yield return new WaitForSeconds(1.0f);
 
             IsReportOpen = true;
-            if (player != null)
-                player.SetControlEnabled(false);
-            if (reticle != null)
-                reticle.enabled = false;
-            if (finalResult != null)
-                finalResult.Show(evaluation, level, Retry, Next);
+            SetInteractionEnabled(false);
+            finalResult?.Show(evaluation, level, Retry, Next);
             SfxPlayer.Instance?.PlayReport();
         }
 
@@ -565,139 +476,20 @@ namespace NutriPick.Flow
                 return;
             }
 
-            if (finalResult != null)
-                finalResult.Hide();
+            finalResult?.Hide();
             IsReportOpen = true;
             campaignSummary.Show(quest, session.results, session.TotalNutrition(), Restart);
         }
 
         private void Restart()
         {
-            if (GameSession.Instance != null)
-                GameSession.Instance.ResetSession();
+            GameSession.Instance?.ResetSession();
             SceneLoader.Load(firstSceneName);
-        }
-
-        private void Pause(bool force, string message)
-        {
-            if (IsPaused && !force)
-                return;
-
-            IsPaused = true;
-            if (pausePanel != null)
-                pausePanel.SetActive(true);
-            if (pauseMessage != null)
-                pauseMessage.text = message;
-            if (player != null)
-                player.SetControlEnabled(false);
-            if (reticle != null)
-                reticle.enabled = false;
-            if (prompt != null)
-                prompt.Hide();
-            if (sprintIndicator != null)
-                sprintIndicator.gameObject.SetActive(false);
-
-            ConfigurePauseButtons();
-            SelectPauseResume();
-        }
-
-        private void Resume()
-        {
-            IsPaused = false;
-            if (pausePanel != null)
-                pausePanel.SetActive(false);
-            if (player != null)
-                player.SetControlEnabled(true);
-            if (reticle != null)
-                reticle.enabled = true;
-            if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(null);
-            SetGameplayHudVisible(true);
-        }
-
-        private void ConfigurePauseButtons()
-        {
-            EnsureFocus(pauseResumeButton);
-            EnsureFocus(pauseHelpButton);
-            EnsureFocus(pauseQuitButton);
-
-            ConfigureVerticalNavigation(pauseResumeButton, null, pauseHelpButton);
-            ConfigureVerticalNavigation(pauseHelpButton, pauseResumeButton, pauseQuitButton);
-            ConfigureVerticalNavigation(pauseQuitButton, pauseHelpButton, null);
-        }
-
-        private static void EnsureFocus(Button button)
-        {
-            if (button == null)
-                return;
-            if (button.GetComponent<SelectableFocusHighlight>() == null)
-                button.gameObject.AddComponent<SelectableFocusHighlight>();
-        }
-
-        private static void ConfigureVerticalNavigation(Button target, Button up, Button down)
-        {
-            if (target == null)
-                return;
-
-            var navigation = target.navigation;
-            navigation.mode = Navigation.Mode.Explicit;
-            navigation.selectOnUp = up != null ? up : target;
-            navigation.selectOnDown = down != null ? down : target;
-            navigation.selectOnLeft = null;
-            navigation.selectOnRight = null;
-            target.navigation = navigation;
-        }
-
-        private void SelectPauseResume()
-        {
-            if (EventSystem.current == null || pauseResumeButton == null)
-                return;
-
-            EventSystem.current.SetSelectedGameObject(null);
-            EventSystem.current.SetSelectedGameObject(pauseResumeButton.gameObject);
         }
 
         private void Quit()
         {
             Application.Quit();
-        }
-
-        public string GetServeReason()
-        {
-            if (plate == null)
-                return "A: Sajikan";
-
-            if (plate.CanServe(out var reason))
-            {
-                InvalidateServeHint();
-                return "A: Sajikan";
-            }
-
-            if (serveHintDirty || string.IsNullOrEmpty(serveHint))
-            {
-                serveHint = QuestHintBuilder.Build(
-                    plate.Evaluation, level, plate.Foods, plate.RequiredItems);
-                if (string.IsNullOrWhiteSpace(serveHint))
-                    serveHint = reason;
-                serveHintDirty = false;
-            }
-
-            return serveHint;
-        }
-
-        public void PlayPickup()
-        {
-            SfxPlayer.Instance?.PlayPickup();
-        }
-
-        public void PlayPlace()
-        {
-            SfxPlayer.Instance?.PlayPlace();
-        }
-
-        public void PlayDrop()
-        {
-            SfxPlayer.Instance?.PlayDrop();
         }
     }
 }

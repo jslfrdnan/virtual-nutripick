@@ -155,11 +155,6 @@ namespace NutriPick.Editor
             return material;
         }
 
-        private static void EnsureScene()
-        {
-            var scene = SceneManager.GetActiveScene();
-            if (scene.path != ScenePath)
-                EditorSceneManager.OpenScene(ScenePath);
-        }
+        private static void EnsureScene() => EditorSceneUtility.OpenOrEnsureScene(ScenePath);
     }
 }

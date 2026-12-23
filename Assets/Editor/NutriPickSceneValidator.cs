@@ -9,6 +9,7 @@ using NutriPick.Flow;
 using NutriPick.Interaction;
 using NutriPick.NPC;
 using NutriPick.UI;
+using NutriPick.Utilities;
 
 namespace NutriPick.Editor
 {
@@ -44,7 +45,7 @@ namespace NutriPick.Editor
                 if (flow.level == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing LevelDefinition"); }
                 if (flow.rules == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing NutritionRules"); }
                 if (flow.plate == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing PlateController"); }
-                if (flow.plate != null && flow.plate.slots != null && flow.plate.slots.Length != 4) { errors++; Debug.LogError($"[NutriPick] {path}: plate has {flow.plate.slots.Length} slots"); }
+                if (flow.plate != null && flow.plate.slots != null && flow.plate.slots.Length != 6) { errors++; Debug.LogError($"[NutriPick] {path}: plate has {flow.plate.slots.Length} slots (expected 6)"); }
                 if (flow.stands == null || flow.stands.Length == 0) { errors++; Debug.LogError($"[NutriPick] {path}: no FoodStand"); }
                 if (flow.serveStation == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing ServeStation"); }
                 if (flow.player == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing FirstPersonController"); }
@@ -54,7 +55,18 @@ namespace NutriPick.Editor
                 if (flow.questSelect == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing QuestSelectPresenter"); }
                 if (flow.campaignSummary == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing CampaignSummaryPresenter"); }
                 if (flow.questOptions == null || flow.questOptions.Length < 3) { errors++; Debug.LogError($"[NutriPick] {path}: expected 3 quest options"); }
-                if (flow.pausePanel == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing PausePanel"); }
+                if (flow.hud == null) { errors++; Debug.LogError($"[NutriPick] {path}: missing HudRoot"); }
+                if (flow.pauseMenu == null)
+                {
+                    errors++;
+                    Debug.LogError($"[NutriPick] {path}: missing PauseMenuPresenter");
+                }
+                else
+                {
+                    if (flow.pauseMenu.resumeButton == null) { errors++; Debug.LogError($"[NutriPick] {path}: PauseMenuPresenter missing resumeButton"); }
+                    if (flow.pauseMenu.helpButton == null) { errors++; Debug.LogError($"[NutriPick] {path}: PauseMenuPresenter missing helpButton"); }
+                    if (flow.pauseMenu.quitButton == null) { errors++; Debug.LogError($"[NutriPick] {path}: PauseMenuPresenter missing quitButton"); }
+                }
 
                 var mainCamera = Camera.main;
                 if (mainCamera != null)
@@ -296,9 +308,9 @@ namespace NutriPick.Editor
                     Capture(camera, output, "Level02_Cashier", new Vector3(-0.6f, 1.6f, 2.9f), Quaternion.Euler(4f, 111f, 0f));
 
                     var shell = FindSceneObject("WartegTegalSari");
-                    var roof = shell != null ? FindDeepChild(shell.transform, "Roof") : null;
-                    var awning = shell != null ? FindDeepChild(shell.transform, "Awning") : null;
-                    var ceiling = shell != null ? FindDeepChild(shell.transform, "Ceiling") : null;
+                    var roof = shell != null ? shell.transform.FindDeepChild("Roof") : null;
+                    var awning = shell != null ? shell.transform.FindDeepChild("Awning") : null;
+                    var ceiling = shell != null ? shell.transform.FindDeepChild("Ceiling") : null;
                     var roofActive = roof != null && roof.gameObject.activeSelf;
                     var awningActive = awning != null && awning.gameObject.activeSelf;
                     var ceilingActive = ceiling != null && ceiling.gameObject.activeSelf;
@@ -347,21 +359,6 @@ namespace NutriPick.Editor
             {
                 if (transform != null && transform.name == name)
                     return transform.gameObject;
-            }
-
-            return null;
-        }
-
-        private static Transform FindDeepChild(Transform parent, string name)
-        {
-            if (parent.name == name)
-                return parent;
-
-            foreach (Transform child in parent)
-            {
-                var result = FindDeepChild(child, name);
-                if (result != null)
-                    return result;
             }
 
             return null;

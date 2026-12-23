@@ -1,9 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using NutriPick.Quests;
 
@@ -31,29 +29,32 @@ namespace NutriPick.UI
             root.SetActive(true);
 
             int count = quests != null ? quests.Length : 0;
-            for (int i = 0; i < questButtons.Length; i++)
+            if (questButtons != null)
             {
-                var button = questButtons[i];
-                if (button == null)
-                    continue;
+                for (int i = 0; i < questButtons.Length; i++)
+                {
+                    var button = questButtons[i];
+                    if (button == null)
+                        continue;
 
-                bool active = i < count && quests[i] != null;
-                button.gameObject.SetActive(active);
-                if (!active)
-                    continue;
+                    bool active = i < count && quests[i] != null;
+                    button.gameObject.SetActive(active);
+                    if (!active)
+                        continue;
 
-                int index = i;
-                button.onClick.RemoveAllListeners();
-                button.onClick.AddListener(() => Select(index));
+                    int index = i;
+                    button.onClick.RemoveAllListeners();
+                    button.onClick.AddListener(() => Select(index));
 
-                if (questTitles != null && i < questTitles.Length && questTitles[i] != null)
-                    questTitles[i].text = quests[i].displayName.ToUpperInvariant();
-                if (questDetails != null && i < questDetails.Length && questDetails[i] != null)
-                    questDetails[i].text = BuildDetails(quests[i]);
+                    if (questTitles != null && i < questTitles.Length && questTitles[i] != null)
+                        questTitles[i].text = quests[i].displayName.ToUpperInvariant();
+                    if (questDetails != null && i < questDetails.Length && questDetails[i] != null)
+                        questDetails[i].text = BuildDetails(quests[i]);
+                }
+
+                UiNavigationUtility.ConfigureHorizontalNavigation(questButtons);
+                UiNavigationUtility.SelectFirstActive(questButtons);
             }
-
-            ConfigureNavigation(count);
-            SelectFirst();
         }
 
         public void Hide()
@@ -74,43 +75,6 @@ namespace NutriPick.UI
             callback?.Invoke(chosen);
         }
 
-        private void SelectFirst()
-        {
-            if (EventSystem.current == null || questButtons == null)
-                return;
-
-            foreach (var button in questButtons)
-            {
-                if (button == null || !button.gameObject.activeSelf)
-                    continue;
-
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(button.gameObject);
-                return;
-            }
-        }
-
-        private void ConfigureNavigation(int count)
-        {
-            if (questButtons == null)
-                return;
-
-            for (int i = 0; i < questButtons.Length; i++)
-            {
-                var button = questButtons[i];
-                if (button == null)
-                    continue;
-
-                var navigation = button.navigation;
-                navigation.mode = Navigation.Mode.Explicit;
-                navigation.selectOnLeft = i > 0 ? questButtons[i - 1] : null;
-                navigation.selectOnRight = i < count - 1 ? questButtons[i + 1] : null;
-                navigation.selectOnUp = null;
-                navigation.selectOnDown = null;
-                button.navigation = navigation;
-            }
-        }
-
         private static string BuildDetails(QuestDefinition quest)
         {
             var builder = new StringBuilder();
@@ -125,8 +89,8 @@ namespace NutriPick.UI
 
                 builder.Append('\n').Append('\n');
                 builder.Append(level.label.ToUpperInvariant()).Append("  ");
-                builder.Append(QuestEvaluator.CategoryLabel(level.requiredA)).Append(" + ");
-                builder.Append(QuestEvaluator.CategoryLabel(level.requiredB));
+                builder.Append(NutrientDisplay.CategoryLabel(level.requiredA)).Append(" + ");
+                builder.Append(NutrientDisplay.CategoryLabel(level.requiredB));
                 builder.Append('\n');
                 builder.Append(DescribeTarget(level.targetA)).Append(" · ");
                 builder.Append(DescribeTarget(level.targetB));
@@ -140,8 +104,8 @@ namespace NutriPick.UI
             if (target == null)
                 return "—";
 
-            return QuestEvaluator.NutrientLabel(target.nutrient) + " ≥ " +
-                QuestEvaluator.FormatAmount(target.minimum, target.nutrient);
+            return NutrientDisplay.NutrientLabel(target.nutrient) + " ≥ " +
+                NutrientDisplay.FormatAmount(target.minimum, target.nutrient);
         }
     }
 }

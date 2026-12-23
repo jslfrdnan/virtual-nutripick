@@ -1,11 +1,9 @@
 using System.Collections;
-using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 using NutriPick.Flow;
 using NutriPick.UI;
 
@@ -33,21 +31,15 @@ namespace NutriPick.Tests
 
             var flow = Object.FindFirstObjectByType<LevelFlowController>();
             Assert.IsNotNull(flow, "LevelFlowController missing.");
-            Assert.IsNotNull(flow.pausePanel, "Pause panel missing.");
+            Assert.IsNotNull(flow.pauseMenu, "PauseMenuPresenter missing.");
 
-            var pause = typeof(LevelFlowController).GetMethod("Pause", BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.IsNotNull(pause, "Pause method missing.");
-            pause.Invoke(flow, new object[] { false, "Jeda" });
+            flow.Pause(false, "Jeda");
             yield return null;
 
-            var resume = flow.pauseResumeButton;
-            Button help = null;
-            foreach (var button in flow.pausePanel.GetComponentsInChildren<Button>(true))
-            {
-                if (button.name == "HelpButton")
-                    help = button;
-            }
-            var quit = flow.pauseQuitButton;
+            Assert.IsTrue(flow.pauseMenu.IsOpen, "Pause menu should be open.");
+            var resume = flow.pauseMenu.resumeButton;
+            var help = flow.pauseMenu.helpButton;
+            var quit = flow.pauseMenu.quitButton;
             Assert.IsNotNull(resume, "Resume button missing.");
             Assert.IsNotNull(help, "Help button missing.");
             Assert.IsNotNull(quit, "Quit button missing.");

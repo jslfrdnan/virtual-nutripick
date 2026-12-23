@@ -54,7 +54,7 @@ namespace NutriPick.Editor
         [MenuItem("NutriPick/Build Quest Data")]
         public static void Build()
         {
-            EnsureFolder(QuestFolder);
+            EditorAssetUtility.EnsureFolder(QuestFolder);
             BuildQuests();
             PatchFoodMicros();
             AssetDatabase.SaveAssets();
@@ -217,19 +217,6 @@ namespace NutriPick.Editor
                 food.iron = micro.iron;
                 EditorUtility.SetDirty(food);
             }
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path))
-                return;
-
-            string parent = System.IO.Path.GetDirectoryName(path)?.Replace('\\', '/');
-            string name = System.IO.Path.GetFileName(path);
-            if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent))
-                EnsureFolder(parent);
-            if (!string.IsNullOrEmpty(parent))
-                AssetDatabase.CreateFolder(parent, name);
         }
     }
 }

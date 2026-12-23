@@ -1,9 +1,9 @@
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using NutriPick.Nutrition;
 using NutriPick.Quests;
-using NutriPick.Utilities;
 
 namespace NutriPick.UI
 {
@@ -22,8 +22,6 @@ namespace NutriPick.UI
         public TMP_Text fullStats;
         public TMP_Text fullDescription;
         public NutritionRules rules;
-
-        private static NutritionRules fallbackRules;
 
         public void ShowCompact(FoodData food)
         {
@@ -65,19 +63,19 @@ namespace NutriPick.UI
 
         private static string Stats(FoodData food)
         {
-            return
-                "ENERGI: " + QuestEvaluator.FormatValue(NutrientType.Calories, food.calories) + "\n" +
-                "PROTEIN: " + QuestEvaluator.FormatValue(NutrientType.Protein, food.protein) + "\n" +
-                "KARBO: " + QuestEvaluator.FormatValue(NutrientType.Carbohydrate, food.carbs) + "\n" +
-                "LEMAK: " + QuestEvaluator.FormatValue(NutrientType.Fat, food.fat) + "\n" +
-                "SERAT: " + QuestEvaluator.FormatValue(NutrientType.Fiber, food.fiber) + "\n" +
-                "GULA: " + QuestEvaluator.FormatValue(NutrientType.AddedSugar, food.addedSugar) + "\n" +
-                "NATRIUM: " + QuestEvaluator.FormatValue(NutrientType.Sodium, food.sodium) + "\n" +
-                "VIT A: " + QuestEvaluator.FormatValue(NutrientType.VitaminA, food.vitaminA) + "\n" +
-                "VIT C: " + QuestEvaluator.FormatValue(NutrientType.VitaminC, food.vitaminC) + "\n" +
-                "VIT D: " + QuestEvaluator.FormatValue(NutrientType.VitaminD, food.vitaminD) + "\n" +
-                "KALSIUM: " + QuestEvaluator.FormatValue(NutrientType.Calcium, food.calcium) + "\n" +
-                "BESI: " + QuestEvaluator.FormatValue(NutrientType.Iron, food.iron);
+            var builder = new StringBuilder();
+            var nutrients = NutrientDisplay.AllNutrients;
+            for (int i = 0; i < nutrients.Length; i++)
+            {
+                if (i > 0)
+                    builder.Append('\n');
+                var nutrient = nutrients[i];
+                builder.Append(NutrientDisplay.NutrientLabel(nutrient))
+                    .Append(": ")
+                    .Append(NutrientDisplay.FormatValue(nutrient, food.GetNutrient(nutrient)));
+            }
+
+            return builder.ToString();
         }
 
         public void Hide()
@@ -88,27 +86,16 @@ namespace NutriPick.UI
 
         private string Label(FoodData food)
         {
-            var activeRules = ResolveRules();
-            return FoodClassifier.Resolve(food, activeRules) == FoodHealthLabel.Healthy
+            return FoodClassifier.Resolve(food, rules) == FoodHealthLabel.Healthy
                 ? "Sehat"
                 : "Kurang sehat";
         }
 
         private Color BadgeColor(FoodData food)
         {
-            var activeRules = ResolveRules();
-            return FoodClassifier.Resolve(food, activeRules) == FoodHealthLabel.Healthy
+            return FoodClassifier.Resolve(food, rules) == FoodHealthLabel.Healthy
                 ? new Color(0.18f, 0.49f, 0.20f)
                 : new Color(0.98f, 0.66f, 0.15f);
-        }
-
-        private NutritionRules ResolveRules()
-        {
-            if (rules != null)
-                return rules;
-            if (fallbackRules == null)
-                fallbackRules = ScriptableObject.CreateInstance<NutritionRules>();
-            return fallbackRules;
         }
     }
 }

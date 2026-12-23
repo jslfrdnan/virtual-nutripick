@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using NutriPick.Nutrition;
 
 namespace NutriPick.Quests
@@ -115,65 +114,20 @@ namespace NutriPick.Quests
             return BuildWarnings(totals, quest.dailyAkg, 1f, "hari ini");
         }
 
-        public static string CategoryLabel(FoodCompositionCategory category)
-        {
-            return category switch
-            {
-                FoodCompositionCategory.Carbohydrate => "KARBO",
-                FoodCompositionCategory.Protein => "PROTEIN",
-                FoodCompositionCategory.Vegetable => "SAYUR",
-                FoodCompositionCategory.Fruit => "BUAH",
-                FoodCompositionCategory.Snack => "CAMILAN",
-                FoodCompositionCategory.Drink => "MINUMAN",
-                _ => "MAKANAN"
-            };
-        }
+        public static string CategoryLabel(FoodCompositionCategory category) =>
+            NutrientDisplay.CategoryLabel(category, false);
 
-        public static string NutrientLabel(NutrientType nutrient)
-        {
-            return nutrient switch
-            {
-                NutrientType.Calories => "ENERGI",
-                NutrientType.Protein => "PROTEIN",
-                NutrientType.Carbohydrate => "KARBO",
-                NutrientType.Fat => "LEMAK",
-                NutrientType.Fiber => "SERAT",
-                NutrientType.AddedSugar => "GULA",
-                NutrientType.Sodium => "NATRIUM",
-                NutrientType.VitaminA => "VIT A",
-                NutrientType.VitaminC => "VIT C",
-                NutrientType.VitaminD => "VIT D",
-                NutrientType.Calcium => "KALSIUM",
-                NutrientType.Iron => "BESI",
-                _ => "GIZI"
-            };
-        }
+        public static string NutrientLabel(NutrientType nutrient) =>
+            NutrientDisplay.NutrientLabel(nutrient);
 
-        public static string Unit(NutrientType nutrient)
-        {
-            return nutrient switch
-            {
-                NutrientType.Calories => "kkal",
-                NutrientType.VitaminA => "µg",
-                NutrientType.VitaminD => "µg",
-                _ => nutrient == NutrientType.VitaminC || nutrient == NutrientType.Sodium ||
-                    nutrient == NutrientType.Calcium || nutrient == NutrientType.Iron
-                    ? "mg"
-                    : "g"
-            };
-        }
+        public static string Unit(NutrientType nutrient) =>
+            NutrientDisplay.Unit(nutrient);
 
-        public static string FormatValue(NutrientType nutrient, float value)
-        {
-            string unit = Unit(nutrient);
-            string pattern = nutrient == NutrientType.Calories || unit == "mg" ? "0" : "0.#";
-            return value.ToString(pattern, CultureInfo.InvariantCulture) + " " + unit;
-        }
+        public static string FormatValue(NutrientType nutrient, float value) =>
+            NutrientDisplay.FormatValue(nutrient, value);
 
-        public static string FormatAmount(float value, NutrientType nutrient = NutrientType.Protein)
-        {
-            return FormatValue(nutrient, value).Replace('.', ',');
-        }
+        public static string FormatAmount(float value, NutrientType nutrient = NutrientType.Protein) =>
+            NutrientDisplay.FormatAmount(value, nutrient);
 
         private static QuestTaskStatus CompositionTask(
             IReadOnlyList<FoodData> foods,

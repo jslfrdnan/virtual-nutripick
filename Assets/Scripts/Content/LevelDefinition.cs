@@ -82,9 +82,7 @@ namespace NutriPick.Content
                 if (food.isDrink)
                     hasDrink = true;
 
-                var rules = ScriptableObject.CreateInstance<NutritionRules>();
-                var label = FoodClassifier.Resolve(food, rules);
-                UnityEngine.Object.DestroyImmediate(rules);
+                var label = FoodClassifier.Resolve(food);
                 if (label == FoodHealthLabel.Healthy)
                     healthy++;
                 else

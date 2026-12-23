@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using NutriPick.UI;
+using NutriPick.Utilities;
 
 namespace NutriPick.Editor
 {
@@ -81,7 +82,7 @@ namespace NutriPick.Editor
             DestroyChild(root.transform, "NutritionBar");
             SetActive(root.transform, "InfoCard", false);
 
-            var prompt = FindDeepChild(root.transform, "Prompt") as RectTransform;
+            var prompt = root.transform.FindDeepChild("Prompt") as RectTransform;
             if (prompt != null)
             {
                 prompt.anchoredPosition = new Vector2(0f, 120f);
@@ -90,6 +91,20 @@ namespace NutriPick.Editor
                 if (promptText != null)
                     promptText.fontSize = 26f;
             }
+
+            var hudRoot = root.GetComponent<HudRoot>();
+            if (hudRoot == null)
+                hudRoot = root.AddComponent<HudRoot>();
+            hudRoot.foodCards = grid.GetComponent<FoodCardGridPresenter>();
+            hudRoot.mealStatus = status.GetComponent<MealStatusBarPresenter>();
+            hudRoot.prompt = root.GetComponentInChildren<InteractionPrompt>(true);
+            hudRoot.infoCard = root.GetComponentInChildren<FoodInfoCardPresenter>(true);
+            hudRoot.finalResult = finalResult.GetComponent<FinalResultPresenter>();
+            hudRoot.startGuide = root.GetComponentInChildren<StartGuidePresenter>(true);
+            hudRoot.questSelect = root.GetComponentInChildren<QuestSelectPresenter>(true);
+            hudRoot.campaignSummary = root.GetComponentInChildren<CampaignSummaryPresenter>(true);
+            hudRoot.pauseMenu = root.GetComponentInChildren<PauseMenuPresenter>(true);
+            hudRoot.sprintIndicator = root.transform.FindDeepChild("SprintIndicator")?.GetComponent<TMP_Text>();
 
             PrefabUtility.SaveAsPrefabAsset(root, TargetHudPath);
             PrefabUtility.UnloadPrefabContents(root);
@@ -448,7 +463,7 @@ namespace NutriPick.Editor
 
         private static void AdjustInfoCard(Transform root)
         {
-            var stats = FindDeepChild(root, "FullStats");
+            var stats = root.FindDeepChild("FullStats");
             if (stats != null)
             {
                 var rect = stats as RectTransform;
@@ -463,7 +478,7 @@ namespace NutriPick.Editor
                     text.fontSize = 15f;
             }
 
-            var description = FindDeepChild(root, "FullDescription");
+            var description = root.FindDeepChild("FullDescription");
             if (description != null)
             {
                 var rect = description as RectTransform;
@@ -488,13 +503,13 @@ namespace NutriPick.Editor
 
         private static void ConfigurePauseMenu(Transform root)
         {
-            var pause = FindDeepChild(root, "PausePanel");
+            var pause = root.FindDeepChild("PausePanel");
             if (pause == null)
                 return;
 
-            var resume = FindDeepChild(pause, "ResumeButton")?.GetComponent<Button>();
-            var quit = FindDeepChild(pause, "QuitButton")?.GetComponent<Button>();
-            var help = FindDeepChild(pause, "HelpButton")?.GetComponent<Button>();
+            var resume = pause.FindDeepChild("ResumeButton")?.GetComponent<Button>();
+            var quit = pause.FindDeepChild("QuitButton")?.GetComponent<Button>();
+            var help = pause.FindDeepChild("HelpButton")?.GetComponent<Button>();
 
             if (resume == null || quit == null)
                 return;
@@ -503,7 +518,7 @@ namespace NutriPick.Editor
             {
                 var duplicate = Object.Instantiate(resume.gameObject, resume.transform.parent);
                 duplicate.name = "HelpButton";
-                var label = FindDeepChild(duplicate.transform, "Label")?.GetComponent<TMP_Text>();
+                var label = duplicate.transform.FindDeepChild("Label")?.GetComponent<TMP_Text>();
                 if (label != null)
                     label.text = "BANTUAN";
                 help = duplicate.GetComponent<Button>();
@@ -511,11 +526,11 @@ namespace NutriPick.Editor
                 PlaceAnchored(help.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), new Vector2(340f, 64f));
             }
 
-            var panel = FindDeepChild(pause, "Panel") as RectTransform;
+            var panel = pause.FindDeepChild("Panel") as RectTransform;
             if (panel != null)
                 panel.sizeDelta = new Vector2(620f, 460f);
 
-            var title = FindDeepChild(pause, "Title")?.GetComponent<TMP_Text>();
+            var title = pause.FindDeepChild("Title")?.GetComponent<TMP_Text>();
             if (title != null)
             {
                 title.text = "JEDA";
@@ -525,7 +540,7 @@ namespace NutriPick.Editor
                 title.rectTransform.sizeDelta = new Vector2(560f, 56f);
             }
 
-            var message = FindDeepChild(pause, "PauseMessage")?.GetComponent<TMP_Text>();
+            var message = pause.FindDeepChild("PauseMessage")?.GetComponent<TMP_Text>();
             if (message != null)
             {
                 message.text = "Permainan dijeda";
@@ -546,9 +561,16 @@ namespace NutriPick.Editor
             ConfigureFocusHighlight(resume);
             ConfigureFocusHighlight(help);
             ConfigureFocusHighlight(quit);
-            ConfigurePauseNavigation(resume, null, help);
-            ConfigurePauseNavigation(help, resume, quit);
-            ConfigurePauseNavigation(quit, help, null);
+            UiNavigationUtility.ConfigureVerticalNavigation(resume, help, quit);
+
+            var presenter = pause.GetComponent<PauseMenuPresenter>();
+            if (presenter == null)
+                presenter = pause.gameObject.AddComponent<PauseMenuPresenter>();
+            presenter.root = pause.gameObject;
+            presenter.messageText = message;
+            presenter.resumeButton = resume;
+            presenter.helpButton = help;
+            presenter.quitButton = quit;
         }
 
         private static void StylePauseButton(Button button, string label, Color background)
@@ -560,27 +582,13 @@ namespace NutriPick.Editor
             if (image != null)
                 image.color = background;
 
-            var text = FindDeepChild(button.transform, "Label")?.GetComponent<TMP_Text>();
+            var text = button.transform.FindDeepChild("Label")?.GetComponent<TMP_Text>();
             if (text != null)
             {
                 text.text = label;
                 text.fontSize = 26f;
                 text.color = Color.white;
             }
-        }
-
-        private static void ConfigurePauseNavigation(Button target, Button up, Button down)
-        {
-            if (target == null)
-                return;
-
-            var navigation = target.navigation;
-            navigation.mode = Navigation.Mode.Explicit;
-            navigation.selectOnUp = up != null ? up : target;
-            navigation.selectOnDown = down != null ? down : target;
-            navigation.selectOnLeft = null;
-            navigation.selectOnRight = null;
-            target.navigation = navigation;
         }
 
         private static TextMeshProUGUI CreateText(
@@ -649,8 +657,7 @@ namespace NutriPick.Editor
             if (button == null)
                 return;
 
-            if (button.GetComponent<SelectableFocusHighlight>() == null)
-                button.gameObject.AddComponent<SelectableFocusHighlight>();
+            UiNavigationUtility.EnsureFocusHighlight(button);
 
             var colors = button.colors;
             colors.normalColor = new Color(0.78f, 0.78f, 0.78f, 1f);
@@ -661,30 +668,8 @@ namespace NutriPick.Editor
             button.colors = colors;
         }
 
-        private static void ConfigureButtonNavigation(Button retry, Button next)
-        {
-            if (retry == null)
-                return;
-
-            var retryNavigation = retry.navigation;
-            retryNavigation.mode = Navigation.Mode.Explicit;
-            retryNavigation.selectOnLeft = null;
-            retryNavigation.selectOnRight = next;
-            retryNavigation.selectOnUp = null;
-            retryNavigation.selectOnDown = null;
-            retry.navigation = retryNavigation;
-
-            if (next == null)
-                return;
-
-            var nextNavigation = next.navigation;
-            nextNavigation.mode = Navigation.Mode.Explicit;
-            nextNavigation.selectOnLeft = retry;
-            nextNavigation.selectOnRight = null;
-            nextNavigation.selectOnUp = null;
-            nextNavigation.selectOnDown = null;
-            next.navigation = nextNavigation;
-        }
+        private static void ConfigureButtonNavigation(Button retry, Button next) =>
+            UiNavigationUtility.ConfigureHorizontalNavigation(retry, next);
 
         private static TMP_FontAsset FindFont(GameObject root)
         {
@@ -720,7 +705,7 @@ namespace NutriPick.Editor
 
         private static void SetActive(Transform root, string name, bool active)
         {
-            var child = FindDeepChild(root, name);
+            var child = root.FindDeepChild(name);
             if (child != null)
                 child.gameObject.SetActive(active);
         }
@@ -730,19 +715,6 @@ namespace NutriPick.Editor
             var child = parent.Find(name);
             if (child != null)
                 Object.DestroyImmediate(child.gameObject);
-        }
-
-        private static Transform FindDeepChild(Transform parent, string name)
-        {
-            if (parent.name == name)
-                return parent;
-            foreach (Transform child in parent)
-            {
-                var result = FindDeepChild(child, name);
-                if (result != null)
-                    return result;
-            }
-            return null;
         }
     }
 }

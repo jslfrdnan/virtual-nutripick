@@ -187,15 +187,10 @@ namespace NutriPick.Editor
 
         private static void EnsureFolders()
         {
-            foreach (var folder in new[]
-                     {
-                         FoodFolder, LevelFolder, RulesFolder, FoodPrefabFolder, UIPrefabFolder,
-                         InteractionPrefabFolder, EnvironmentPrefabFolder, PlayerPrefabFolder, SceneFolder, MaterialFolder,
-                         "Assets/Input"
-                     })
-            {
-                EnsureFolder(folder);
-            }
+            EditorAssetUtility.EnsureFolders(
+                FoodFolder, LevelFolder, RulesFolder, FoodPrefabFolder, UIPrefabFolder,
+                InteractionPrefabFolder, EnvironmentPrefabFolder, PlayerPrefabFolder, SceneFolder, MaterialFolder,
+                "Assets/Input");
         }
 
         private static void ConfigureQuality()
@@ -241,17 +236,7 @@ namespace NutriPick.Editor
             AssetDatabase.SaveAssets();
         }
 
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path))
-                return;
-            var parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
-            var name = Path.GetFileName(path);
-            if (string.IsNullOrEmpty(parent) || string.IsNullOrEmpty(name))
-                return;
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, name);
-        }
+        private static void EnsureFolder(string path) => EditorAssetUtility.EnsureFolder(path);
 
         private static Material MakeMaterial(string name, Color color, bool emissive = false)
         {
@@ -385,17 +370,8 @@ namespace NutriPick.Editor
             visual.transform.localPosition += new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
         }
 
-        private static Bounds CalculateBounds(GameObject root)
-        {
-            var renderers = root.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0)
-                return new Bounds(Vector3.zero, Vector3.one * 0.1f);
-
-            var bounds = renderers[0].bounds;
-            foreach (var renderer in renderers)
-                bounds.Encapsulate(renderer.bounds);
-            return bounds;
-        }
+        private static Bounds CalculateBounds(GameObject root) =>
+            EditorAssetUtility.CalculateBounds(root, localCenter: false);
 
         private static NutritionRules CreateRules()
         {
@@ -886,32 +862,16 @@ namespace NutriPick.Editor
 
             var flowGo = new GameObject("LevelFlow");
             var flow = flowGo.AddComponent<LevelFlowController>();
-            flow.level = level;
-            flow.rules = rules;
-            flow.plate = plate.GetComponent<PlateController>();
-            flow.stands = stands.ToArray();
-            flow.serveStation = serve.GetComponent<ServeStation>();
-            flow.player = player.GetComponent<FirstPersonController>();
-            flow.input = player.GetComponent<GamepadInput>();
-            flow.reticle = player.GetComponent<ReticleInteractor>();
-            flow.prompt = hud.GetComponentInChildren<InteractionPrompt>(true);
-            flow.infoCard = hud.GetComponentInChildren<FoodInfoCardPresenter>(true);
-            flow.questSelect = hud.GetComponentInChildren<QuestSelectPresenter>(true);
-            flow.campaignSummary = hud.GetComponentInChildren<CampaignSummaryPresenter>(true);
-            flow.questOptions = QuestDataBuilder.LoadQuests();
-            flow.pausePanel = FindDeepChild(hud.transform, "PausePanel")?.gameObject;
-            flow.pauseMessage = FindDeepChild(hud.transform, "PauseMessage")?.GetComponent<TMP_Text>();
-            flow.pauseResumeButton = FindDeepChild(hud.transform, "ResumeButton")?.GetComponent<Button>();
-            flow.pauseQuitButton = FindDeepChild(hud.transform, "QuitButton")?.GetComponent<Button>();
-
-            if (flow.reticle != null)
-            {
-                flow.reticle.flow = flow;
-                flow.reticle.plate = flow.plate;
-                flow.reticle.serveStation = flow.serveStation;
-                flow.reticle.infoCard = flow.infoCard;
-                flow.reticle.prompt = flow.prompt;
-            }
+            EditorSceneUtility.WireCampaignScene(
+                flow,
+                player.GetComponent<ReticleInteractor>(),
+                player.GetComponent<FirstPersonController>(),
+                hud,
+                level,
+                rules,
+                plate.GetComponent<PlateController>(),
+                stands.ToArray(),
+                serve.GetComponent<ServeStation>());
 
             EditorSceneManager.SaveScene(scene, $"{SceneFolder}/{level.sceneName}.unity");
         }
@@ -996,15 +956,7 @@ namespace NutriPick.Editor
 
         }
 
-        private static void AddScenesToBuildSettings()
-        {
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene($"{SceneFolder}/MainVR.unity", true),
-                new EditorBuildSettingsScene($"{SceneFolder}/Level02_Warteg.unity", true),
-                new EditorBuildSettingsScene($"{SceneFolder}/Level03_Bazaar.unity", true)
-            };
-        }
+        private static void AddScenesToBuildSettings() => EditorSceneUtility.EnsureCampaignBuildSettings();
 
         private static TMP_FontAsset GetFont()
         {
@@ -1016,18 +968,8 @@ namespace NutriPick.Editor
             return cachedFont;
         }
 
-        private static Transform FindDeepChild(Transform parent, string name)
-        {
-            if (parent.name == name)
-                return parent;
-            foreach (Transform child in parent)
-            {
-                var result = FindDeepChild(child, name);
-                if (result != null)
-                    return result;
-            }
-            return null;
-        }
+        private static Transform FindDeepChild(Transform parent, string name) =>
+            TransformExtensions.FindDeepChild(parent, name);
 
         private static Vector2 Center => new Vector2(0.5f, 0.5f);
         private static Vector2 Zero => Vector2.zero;

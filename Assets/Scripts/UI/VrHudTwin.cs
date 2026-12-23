@@ -1,9 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using TMPro;
-using NutriPick.Utilities;
 
 namespace NutriPick.UI
 {
@@ -20,6 +20,22 @@ namespace NutriPick.UI
         private const int LeftHudLayer = 28;
         private const int RightHudLayer = 29;
         private const float HudDistance = 1.5f;
+        private const float HudReferenceWidth = 1600f;
+        private const float HudReferenceHeight = 900f;
+        private const float MirrorIntervalSeconds = 0.1f;
+
+        private struct MirrorBinding
+        {
+            public Transform source;
+            public Transform target;
+            public TMP_Text sourceText;
+            public TMP_Text targetText;
+            public Image sourceImage;
+            public Image targetImage;
+            public bool isRoot;
+        }
+
+        private readonly List<MirrorBinding> bindings = new List<MirrorBinding>();
 
         private Canvas sourceCanvas;
         private CanvasScaler sourceScaler;
@@ -41,6 +57,7 @@ namespace NutriPick.UI
         private int rightMask;
         private Camera leftEyeCamera;
         private Vector2 originalSizeDelta;
+        private bool structureDirty = true;
 
         public void Initialize(Camera leftCamera, Camera rightCamera)
         {
@@ -61,7 +78,7 @@ namespace NutriPick.UI
             originalScalerEnabled = sourceScaler != null && sourceScaler.enabled;
             originalRaycasterEnabled = sourceRaycaster != null && sourceRaycaster.enabled;
             originalLayer = gameObject.layer;
-            originalSizeDelta = (transform as RectTransform) != null ? ((RectTransform)transform).sizeDelta : Vector2.zero;
+            originalSizeDelta = transform is RectTransform rect ? rect.sizeDelta : Vector2.zero;
             leftEyeCamera = leftCamera;
 
             leftMask = leftCamera.cullingMask;
@@ -80,6 +97,8 @@ namespace NutriPick.UI
             if (cloneRaycaster != null)
                 cloneRaycaster.enabled = false;
 
+            structureDirty = true;
+            SyncMirror();
             mirrorLoop = StartCoroutine(MirrorLoop());
         }
 
@@ -96,14 +115,13 @@ namespace NutriPick.UI
             if (scaler != null)
                 scaler.enabled = false;
 
-            var rect = canvas.transform as RectTransform;
-            if (rect != null)
-                rect.sizeDelta = new Vector2(1600f, 900f);
+            if (canvas.transform is RectTransform rect)
+                rect.sizeDelta = new Vector2(HudReferenceWidth, HudReferenceHeight);
 
             float vertical = camera.fieldOfView * Mathf.Deg2Rad;
-            float horizontal = 2f * Mathf.Atan(Mathf.Tan(vertical * 0.5f) * (16f / 9f));
+            float horizontal = 2f * Mathf.Atan(Mathf.Tan(vertical * 0.5f) * (HudReferenceWidth / HudReferenceHeight));
             float worldWidth = 2f * HudDistance * Mathf.Tan(horizontal * 0.5f);
-            float scale = worldWidth / 1600f;
+            float scale = worldWidth / HudReferenceWidth;
 
             canvas.transform.SetParent(camera.transform, false);
             canvas.transform.localPosition = new Vector3(0f, 0f, HudDistance);
@@ -118,6 +136,9 @@ namespace NutriPick.UI
                 StopCoroutine(mirrorLoop);
                 mirrorLoop = null;
             }
+
+            bindings.Clear();
+            structureDirty = true;
 
             if (Clone != null)
             {
@@ -151,24 +172,66 @@ namespace NutriPick.UI
 
         private IEnumerator MirrorLoop()
         {
-            var wait = new WaitForSecondsRealtime(0.1f);
+            var wait = new WaitForSecondsRealtime(MirrorIntervalSeconds);
             while (true)
             {
                 yield return wait;
                 if (Clone == null)
                     yield break;
-                Mirror(transform, Clone.transform);
+                SyncMirror();
             }
         }
 
-        private void Mirror(Transform source, Transform target)
+        private void SyncMirror()
+        {
+            if (Clone == null)
+                return;
+
+            if (structureDirty || HasHierarchyChanged())
+            {
+                bindings.Clear();
+                SyncHierarchyAndBind(transform, Clone.transform, true);
+                structureDirty = false;
+            }
+
+            for (int i = 0; i < bindings.Count; i++)
+            {
+                var binding = bindings[i];
+                if (binding.source == null || binding.target == null)
+                {
+                    structureDirty = true;
+                    continue;
+                }
+
+                if (!binding.isRoot && binding.target.gameObject.activeSelf != binding.source.gameObject.activeSelf)
+                    binding.target.gameObject.SetActive(binding.source.gameObject.activeSelf);
+
+                CopyVisual(binding);
+            }
+        }
+
+        private bool HasHierarchyChanged()
+        {
+            for (int i = 0; i < bindings.Count; i++)
+            {
+                var binding = bindings[i];
+                if (binding.source == null || binding.target == null)
+                    return true;
+                if (binding.source.childCount != binding.target.childCount)
+                    return true;
+            }
+
+            return bindings.Count == 0;
+        }
+
+        private void SyncHierarchyAndBind(Transform source, Transform target, bool isRoot)
         {
             if (source == null || target == null)
                 return;
             if (source.name == "EventSystem" || target.name == "EventSystem")
                 return;
 
-            if (target != Clone.transform && target.gameObject.activeSelf != source.gameObject.activeSelf)
+            if (!isRoot && target.gameObject.activeSelf != source.gameObject.activeSelf)
                 target.gameObject.SetActive(source.gameObject.activeSelf);
 
             while (target.childCount > source.childCount)
@@ -180,19 +243,29 @@ namespace NutriPick.UI
 
             for (int i = 0; i < source.childCount; i++)
             {
+                var sourceChild = source.GetChild(i);
                 if (i >= target.childCount)
                 {
-                    var copy = Instantiate(source.GetChild(i).gameObject, target, false);
-                    copy.name = source.GetChild(i).name;
+                    var copy = Instantiate(sourceChild.gameObject, target, false);
+                    copy.name = sourceChild.name;
                     StripInput(copy);
                     SetLayerRecursively(copy, RightHudLayer);
                 }
 
                 if (i < target.childCount)
-                    Mirror(source.GetChild(i), target.GetChild(i));
+                    SyncHierarchyAndBind(sourceChild, target.GetChild(i), false);
             }
 
-            CopyVisual(source, target);
+            bindings.Add(new MirrorBinding
+            {
+                source = source,
+                target = target,
+                sourceText = source.GetComponent<TMP_Text>(),
+                targetText = target.GetComponent<TMP_Text>(),
+                sourceImage = source.GetComponent<Image>(),
+                targetImage = target.GetComponent<Image>(),
+                isRoot = isRoot
+            });
         }
 
         private static void StripInput(GameObject root)
@@ -210,29 +283,25 @@ namespace NutriPick.UI
                 SetLayerRecursively(child.gameObject, layer);
         }
 
-        private static void CopyVisual(Transform source, Transform target)
+        private static void CopyVisual(in MirrorBinding binding)
         {
-            var sourceText = source.GetComponent<TMP_Text>();
-            var targetText = target.GetComponent<TMP_Text>();
-            if (sourceText != null && targetText != null)
+            if (binding.sourceText != null && binding.targetText != null)
             {
-                if (targetText.text != sourceText.text)
-                    targetText.text = sourceText.text;
-                targetText.color = sourceText.color;
-                targetText.fontSize = sourceText.fontSize;
-                targetText.alignment = sourceText.alignment;
-                targetText.textWrappingMode = sourceText.textWrappingMode;
+                if (binding.targetText.text != binding.sourceText.text)
+                    binding.targetText.text = binding.sourceText.text;
+                binding.targetText.color = binding.sourceText.color;
+                binding.targetText.fontSize = binding.sourceText.fontSize;
+                binding.targetText.alignment = binding.sourceText.alignment;
+                binding.targetText.textWrappingMode = binding.sourceText.textWrappingMode;
             }
 
-            var sourceImage = source.GetComponent<Image>();
-            var targetImage = target.GetComponent<Image>();
-            if (sourceImage != null && targetImage != null)
+            if (binding.sourceImage != null && binding.targetImage != null)
             {
-                targetImage.sprite = sourceImage.sprite;
-                targetImage.color = sourceImage.color;
-                targetImage.type = sourceImage.type;
-                targetImage.fillAmount = sourceImage.fillAmount;
-                targetImage.preserveAspect = sourceImage.preserveAspect;
+                binding.targetImage.sprite = binding.sourceImage.sprite;
+                binding.targetImage.color = binding.sourceImage.color;
+                binding.targetImage.type = binding.sourceImage.type;
+                binding.targetImage.fillAmount = binding.sourceImage.fillAmount;
+                binding.targetImage.preserveAspect = binding.sourceImage.preserveAspect;
             }
         }
     }

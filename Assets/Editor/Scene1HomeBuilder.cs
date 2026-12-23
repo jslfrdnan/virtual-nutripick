@@ -46,52 +46,44 @@ namespace NutriPick.Editor
             { "jeruk", "Assets/Models/Food/Home/Food_jeruk.fbx" },
         };
 
-        private class MatSpec
+        private static readonly Dictionary<string, MaterialSpec> Palette = new()
         {
-            public Color color;
-            public float metallic;
-            public float smoothness;
-            public Color? emission;
-        }
-
-        private static readonly Dictionary<string, MatSpec> Palette = new()
-        {
-            { "M_Home_Wall", new MatSpec { color = new Color(0.93f, 0.92f, 0.89f), smoothness = 0.05f } },
-            { "M_Home_Cabinet", new MatSpec { color = new Color(0.97f, 0.96f, 0.93f), smoothness = 0.15f } },
-            { "M_Home_Counter", new MatSpec { color = new Color(0.86f, 0.85f, 0.82f), smoothness = 0.25f } },
-            { "M_Home_Floor", new MatSpec { color = new Color(0.56f, 0.41f, 0.27f), smoothness = 0.15f } },
-            { "M_Home_Wood", new MatSpec { color = new Color(0.58f, 0.42f, 0.26f), smoothness = 0.2f } },
-            { "M_Home_BlackMetal", new MatSpec { color = new Color(0.035f, 0.035f, 0.035f), metallic = 0.7f, smoothness = 0.68f } },
-            { "M_Home_Steel", new MatSpec { color = new Color(0.72f, 0.72f, 0.74f), metallic = 1f, smoothness = 0.78f } },
-            { "M_Home_Glass", new MatSpec { color = new Color(0.70f, 0.85f, 0.92f), smoothness = 0.94f } },
-            { "M_Home_Plant", new MatSpec { color = new Color(0.12f, 0.38f, 0.14f), smoothness = 0.4f } },
-            { "M_Home_PlantLight", new MatSpec { color = new Color(0.26f, 0.55f, 0.22f), smoothness = 0.4f } },
-            { "M_Home_Terracotta", new MatSpec { color = new Color(0.62f, 0.30f, 0.18f), smoothness = 0.2f } },
-            { "M_Home_Ceramic", new MatSpec { color = new Color(0.97f, 0.96f, 0.93f), smoothness = 0.35f } },
-            { "M_Home_Linen", new MatSpec { color = new Color(0.86f, 0.82f, 0.74f), smoothness = 0.1f } },
-            { "M_Home_Rug", new MatSpec { color = new Color(0.80f, 0.77f, 0.70f), smoothness = 0.05f } },
-            { "M_Home_Tile", new MatSpec { color = new Color(0.90f, 0.89f, 0.86f), smoothness = 0.2f } },
-            { "M_Home_Grout", new MatSpec { color = new Color(0.72f, 0.71f, 0.68f), smoothness = 0.3f } },
-            { "M_Home_Art", new MatSpec { color = new Color(0.30f, 0.42f, 0.38f), smoothness = 0.3f } },
-            { "M_Home_ArtAccent", new MatSpec { color = new Color(0.78f, 0.52f, 0.28f), smoothness = 0.3f } },
-            { "M_Home_Bulb", new MatSpec { color = new Color(1.0f, 0.86f, 0.62f), smoothness = 0.8f, emission = new Color(1.0f, 0.72f, 0.35f) * 2f } },
-            { "M_Food_Rendang", new MatSpec { color = new Color(0.34f, 0.13f, 0.055f), smoothness = 0.45f } },
-            { "M_Food_RendangSauce", new MatSpec { color = new Color(0.20f, 0.06f, 0.025f), smoothness = 0.55f } },
-            { "M_Food_Bun", new MatSpec { color = new Color(0.76f, 0.48f, 0.20f), smoothness = 0.45f } },
-            { "M_Food_Patty", new MatSpec { color = new Color(0.28f, 0.13f, 0.06f), smoothness = 0.4f } },
-            { "M_Food_Cheese", new MatSpec { color = new Color(0.96f, 0.73f, 0.18f), smoothness = 0.6f } },
-            { "M_Food_Lettuce", new MatSpec { color = new Color(0.34f, 0.64f, 0.18f), smoothness = 0.45f } },
-            { "M_Food_Tomato", new MatSpec { color = new Color(0.76f, 0.12f, 0.08f), smoothness = 0.6f } },
-            { "M_Food_EggWhite", new MatSpec { color = new Color(0.98f, 0.97f, 0.94f), smoothness = 0.65f } },
-            { "M_Food_Yolk", new MatSpec { color = new Color(0.96f, 0.68f, 0.08f), smoothness = 0.6f } },
-            { "M_Food_Tempeh", new MatSpec { color = new Color(0.78f, 0.62f, 0.38f), smoothness = 0.3f } },
-            { "M_Food_TempehDark", new MatSpec { color = new Color(0.52f, 0.37f, 0.20f), smoothness = 0.2f } },
-            { "M_Food_Broccoli", new MatSpec { color = new Color(0.18f, 0.46f, 0.16f), smoothness = 0.4f } },
-            { "M_Food_Stem", new MatSpec { color = new Color(0.46f, 0.60f, 0.25f), smoothness = 0.35f } },
-            { "M_Food_Banana", new MatSpec { color = new Color(0.95f, 0.78f, 0.18f), smoothness = 0.5f } },
-            { "M_Food_BananaTip", new MatSpec { color = new Color(0.34f, 0.22f, 0.10f), smoothness = 0.2f } },
-            { "M_Food_Noodle", new MatSpec { color = new Color(0.80f, 0.58f, 0.25f), smoothness = 0.45f } },
-            { "M_Food_GreenOnion", new MatSpec { color = new Color(0.30f, 0.60f, 0.20f), smoothness = 0.4f } },
+            { "M_Home_Wall", new MaterialSpec { color = new Color(0.93f, 0.92f, 0.89f), smoothness = 0.05f } },
+            { "M_Home_Cabinet", new MaterialSpec { color = new Color(0.97f, 0.96f, 0.93f), smoothness = 0.15f } },
+            { "M_Home_Counter", new MaterialSpec { color = new Color(0.86f, 0.85f, 0.82f), smoothness = 0.25f } },
+            { "M_Home_Floor", new MaterialSpec { color = new Color(0.56f, 0.41f, 0.27f), smoothness = 0.15f } },
+            { "M_Home_Wood", new MaterialSpec { color = new Color(0.58f, 0.42f, 0.26f), smoothness = 0.2f } },
+            { "M_Home_BlackMetal", new MaterialSpec { color = new Color(0.035f, 0.035f, 0.035f), metallic = 0.7f, smoothness = 0.68f } },
+            { "M_Home_Steel", new MaterialSpec { color = new Color(0.72f, 0.72f, 0.74f), metallic = 1f, smoothness = 0.78f } },
+            { "M_Home_Glass", new MaterialSpec { color = new Color(0.70f, 0.85f, 0.92f), smoothness = 0.94f } },
+            { "M_Home_Plant", new MaterialSpec { color = new Color(0.12f, 0.38f, 0.14f), smoothness = 0.4f } },
+            { "M_Home_PlantLight", new MaterialSpec { color = new Color(0.26f, 0.55f, 0.22f), smoothness = 0.4f } },
+            { "M_Home_Terracotta", new MaterialSpec { color = new Color(0.62f, 0.30f, 0.18f), smoothness = 0.2f } },
+            { "M_Home_Ceramic", new MaterialSpec { color = new Color(0.97f, 0.96f, 0.93f), smoothness = 0.35f } },
+            { "M_Home_Linen", new MaterialSpec { color = new Color(0.86f, 0.82f, 0.74f), smoothness = 0.1f } },
+            { "M_Home_Rug", new MaterialSpec { color = new Color(0.80f, 0.77f, 0.70f), smoothness = 0.05f } },
+            { "M_Home_Tile", new MaterialSpec { color = new Color(0.90f, 0.89f, 0.86f), smoothness = 0.2f } },
+            { "M_Home_Grout", new MaterialSpec { color = new Color(0.72f, 0.71f, 0.68f), smoothness = 0.3f } },
+            { "M_Home_Art", new MaterialSpec { color = new Color(0.30f, 0.42f, 0.38f), smoothness = 0.3f } },
+            { "M_Home_ArtAccent", new MaterialSpec { color = new Color(0.78f, 0.52f, 0.28f), smoothness = 0.3f } },
+            { "M_Home_Bulb", new MaterialSpec { color = new Color(1.0f, 0.86f, 0.62f), smoothness = 0.8f, emission = new Color(1.0f, 0.72f, 0.35f) * 2f } },
+            { "M_Food_Rendang", new MaterialSpec { color = new Color(0.34f, 0.13f, 0.055f), smoothness = 0.45f } },
+            { "M_Food_RendangSauce", new MaterialSpec { color = new Color(0.20f, 0.06f, 0.025f), smoothness = 0.55f } },
+            { "M_Food_Bun", new MaterialSpec { color = new Color(0.76f, 0.48f, 0.20f), smoothness = 0.45f } },
+            { "M_Food_Patty", new MaterialSpec { color = new Color(0.28f, 0.13f, 0.06f), smoothness = 0.4f } },
+            { "M_Food_Cheese", new MaterialSpec { color = new Color(0.96f, 0.73f, 0.18f), smoothness = 0.6f } },
+            { "M_Food_Lettuce", new MaterialSpec { color = new Color(0.34f, 0.64f, 0.18f), smoothness = 0.45f } },
+            { "M_Food_Tomato", new MaterialSpec { color = new Color(0.76f, 0.12f, 0.08f), smoothness = 0.6f } },
+            { "M_Food_EggWhite", new MaterialSpec { color = new Color(0.98f, 0.97f, 0.94f), smoothness = 0.65f } },
+            { "M_Food_Yolk", new MaterialSpec { color = new Color(0.96f, 0.68f, 0.08f), smoothness = 0.6f } },
+            { "M_Food_Tempeh", new MaterialSpec { color = new Color(0.78f, 0.62f, 0.38f), smoothness = 0.3f } },
+            { "M_Food_TempehDark", new MaterialSpec { color = new Color(0.52f, 0.37f, 0.20f), smoothness = 0.2f } },
+            { "M_Food_Broccoli", new MaterialSpec { color = new Color(0.18f, 0.46f, 0.16f), smoothness = 0.4f } },
+            { "M_Food_Stem", new MaterialSpec { color = new Color(0.46f, 0.60f, 0.25f), smoothness = 0.35f } },
+            { "M_Food_Banana", new MaterialSpec { color = new Color(0.95f, 0.78f, 0.18f), smoothness = 0.5f } },
+            { "M_Food_BananaTip", new MaterialSpec { color = new Color(0.34f, 0.22f, 0.10f), smoothness = 0.2f } },
+            { "M_Food_Noodle", new MaterialSpec { color = new Color(0.80f, 0.58f, 0.25f), smoothness = 0.45f } },
+            { "M_Food_GreenOnion", new MaterialSpec { color = new Color(0.30f, 0.60f, 0.20f), smoothness = 0.4f } },
         };
 
         private static readonly HashSet<string> UnlitMaterials = new()
@@ -101,7 +93,7 @@ namespace NutriPick.Editor
             "M_Home_Art", "M_Home_ArtAccent", "M_Home_Rug", "M_Home_Ceramic"
         };
 
-        private static readonly Dictionary<string, Material> Materials = new();
+        private static Dictionary<string, Material> Materials = new();
 
         private static readonly Dictionary<string, string> FoodTextures = new()
         {
@@ -145,88 +137,17 @@ namespace NutriPick.Editor
             paths.AddRange(FoodFbx.Values);
 
             foreach (var path in paths)
-            {
-                if (!File.Exists(path))
-                {
-                    Debug.LogError($"[Scene1Home] Missing FBX: {path}");
-                    continue;
-                }
-
-                var importer = AssetImporter.GetAtPath(path) as ModelImporter;
-                if (importer == null)
-                    continue;
-
-                importer.globalScale = 1f;
-                importer.useFileScale = true;
-                importer.importCameras = false;
-                importer.importLights = false;
-                importer.importAnimation = false;
-                importer.animationType = ModelImporterAnimationType.None;
-                importer.importBlendShapes = false;
-                importer.generateSecondaryUV = true;
-                importer.meshCompression = ModelImporterMeshCompression.Off;
-                importer.isReadable = false;
-                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
-                importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
-                importer.SaveAndReimport();
-            }
+                EditorAssetUtility.ConfigureStaticModelImporter(path, true, "Scene1Home");
         }
 
         private static void EnsureMaterials()
         {
-            if (!AssetDatabase.IsValidFolder("Assets/Materials/Home"))
-                AssetDatabase.CreateFolder("Assets/Materials", "Home");
-
-            var litShader = Shader.Find("Universal Render Pipeline/Lit");
-            var unlitShader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (litShader == null || unlitShader == null)
-            {
-                Debug.LogError("[Scene1Home] URP Lit/Unlit shader not found.");
-                return;
-            }
-
-            foreach (var pair in Palette)
-            {
-                var isUnlit = pair.Key.StartsWith("M_Food_") || UnlitMaterials.Contains(pair.Key);
-                var shader = isUnlit ? unlitShader : litShader;
-                var path = $"Assets/Materials/Home/{pair.Key}.mat";
-                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-                if (material == null)
-                {
-                    material = new Material(shader);
-                    AssetDatabase.CreateAsset(material, path);
-                }
-
-                material.shader = shader;
-                material.SetColor("_BaseColor", pair.Value.color);
-                if (isUnlit && FoodTextures.TryGetValue(pair.Key, out var textureFile))
-                {
-                    var texture = LoadFoodTexture(pair.Key, textureFile);
-                    if (texture != null)
-                    {
-                        material.SetTexture("_BaseMap", texture);
-                        material.SetColor("_BaseColor", Color.white);
-                    }
-                }
-
-                if (!isUnlit)
-                {
-                    material.SetFloat("_Metallic", pair.Value.metallic);
-                    material.SetFloat("_Smoothness", pair.Value.smoothness);
-                }
-
-                if (pair.Value.emission.HasValue)
-                {
-                    material.EnableKeyword("_EMISSION");
-                    material.SetColor("_EmissionColor", pair.Value.emission.Value);
-                    material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-                }
-
-                EditorUtility.SetDirty(material);
-                Materials[pair.Key] = material;
-            }
-
-            AssetDatabase.SaveAssets();
+            Materials = EditorAssetUtility.EnsureUrpMaterials(
+                "Assets/Materials/Home",
+                Palette,
+                key => key.StartsWith("M_Food_") || UnlitMaterials.Contains(key),
+                key => FoodTextures.TryGetValue(key, out var file) ? LoadFoodTexture(key, file) : null,
+                "Scene1Home");
         }
 
         private static Texture2D LoadFoodTexture(string materialName, string fileName)
@@ -255,29 +176,8 @@ namespace NutriPick.Editor
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static string NormalizeMaterialName(string name)
-        {
-            return name.Replace(" (Instance)", string.Empty).Split('.')[0].Trim();
-        }
-
-        private static void RemapMaterials(GameObject root)
-        {
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
-            {
-                var materials = renderer.sharedMaterials;
-                for (int index = 0; index < materials.Length; index++)
-                {
-                    if (materials[index] == null)
-                        continue;
-
-                    var key = NormalizeMaterialName(materials[index].name);
-                    if (Materials.TryGetValue(key, out var replacement))
-                        materials[index] = replacement;
-                }
-
-                renderer.sharedMaterials = materials;
-            }
-        }
+        private static void RemapMaterials(GameObject root) =>
+            EditorAssetUtility.RemapMaterials(root, Materials, logTag: "Scene1Home");
 
         private static void CreateFoodPrefabs()
         {
@@ -475,32 +375,7 @@ namespace NutriPick.Editor
                 return;
             }
 
-            flow.level = level;
-            flow.rules = rules;
-            flow.plate = plate;
-            flow.stands = plates;
-            flow.serveStation = serveStation;
-            flow.player = player;
-            flow.reticle = reticle;
-            flow.foodCards = hud.GetComponentInChildren<FoodCardGridPresenter>(true);
-            flow.mealStatus = hud.GetComponentInChildren<MealStatusBarPresenter>(true);
-            flow.prompt = hud.GetComponentInChildren<InteractionPrompt>(true);
-            flow.infoCard = hud.GetComponentInChildren<FoodInfoCardPresenter>(true);
-            flow.questSelect = hud.GetComponentInChildren<QuestSelectPresenter>(true);
-            flow.campaignSummary = hud.GetComponentInChildren<CampaignSummaryPresenter>(true);
-            flow.questOptions = QuestDataBuilder.LoadQuests();
-            flow.finalResult = hud.GetComponentInChildren<FinalResultPresenter>(true);
-            flow.pausePanel = FindDeepChild(hud.transform, "PausePanel")?.gameObject;
-            flow.pauseMessage = FindDeepChild(hud.transform, "PauseMessage")?.GetComponent<TMP_Text>();
-            flow.pauseResumeButton = FindDeepChild(hud.transform, "ResumeButton")?.GetComponent<Button>();
-            flow.pauseQuitButton = FindDeepChild(hud.transform, "QuitButton")?.GetComponent<Button>();
-
-            reticle.flow = flow;
-            reticle.plate = plate;
-            reticle.serveStation = serveStation;
-            reticle.infoCard = flow.infoCard;
-            reticle.foodCards = flow.foodCards;
-            reticle.prompt = flow.prompt;
+            EditorSceneUtility.WireCampaignScene(flow, reticle, player, hud, level, rules, plate, plates, serveStation);
 
             if (player != null)
             {
@@ -514,23 +389,8 @@ namespace NutriPick.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
-        private static GameObject InstantiateModel(string path, Transform parent, string name, Vector3 localPosition)
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (asset == null)
-            {
-                Debug.LogError($"[Scene1Home] Missing model: {path}");
-                return null;
-            }
-
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
-            instance.name = name;
-            instance.transform.SetParent(parent, false);
-            instance.transform.localPosition = localPosition;
-            instance.transform.localScale = Vector3.one;
-            RemapMaterials(instance);
-            return instance;
-        }
+        private static GameObject InstantiateModel(string path, Transform parent, string name, Vector3 localPosition) =>
+            EditorSceneUtility.InstantiateModel(path, parent, name, localPosition, Quaternion.identity, Materials, wrap: false, logTag: "Scene1Home");
 
         private static void ShiftDiningFurniture(GameObject dining)
         {
@@ -585,14 +445,8 @@ namespace NutriPick.Editor
             }
         }
 
-        private static void AddBox(Transform parent, string name, Vector3 center, Vector3 size)
-        {
-            var colliderObject = new GameObject(name);
-            colliderObject.transform.SetParent(parent, false);
-            var collider = colliderObject.AddComponent<BoxCollider>();
-            collider.center = center;
-            collider.size = size;
-        }
+        private static void AddBox(Transform parent, string name, Vector3 center, Vector3 size) =>
+            EditorSceneUtility.AddBoxCollider(parent, name, center, size);
 
         private static FoodStand CreateFoodPlate(Transform parent, FoodData food, Vector3 position, bool bowl)
         {
@@ -678,57 +532,12 @@ namespace NutriPick.Editor
             DynamicGI.UpdateEnvironment();
         }
 
-        private static void AddPointLight(Transform parent, string name, Vector3 position)
-        {
-            var lightObject = new GameObject(name);
-            lightObject.transform.SetParent(parent, false);
-            lightObject.transform.localPosition = position;
-            var light = lightObject.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.range = 2.5f;
-            light.intensity = 0.8f;
-            light.color = new Color(1f, 0.86f, 0.66f);
-            light.shadows = LightShadows.Soft;
-            light.shadowStrength = 0.55f;
-        }
+        private static void AddPointLight(Transform parent, string name, Vector3 position) =>
+            EditorSceneUtility.AddPointLight(parent, name, position, new Color(1f, 0.86f, 0.66f), 2.5f, 0.8f, LightShadows.Soft, 0.55f);
 
-        private static void AddFillLight(Transform parent, string name, Vector3 position)
-        {
-            var lightObject = new GameObject(name);
-            lightObject.transform.SetParent(parent, false);
-            lightObject.transform.localPosition = position;
-            var light = lightObject.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.range = 5f;
-            light.intensity = 1.0f;
-            light.color = new Color(1f, 0.96f, 0.9f);
-            light.shadows = LightShadows.None;
-        }
+        private static void AddFillLight(Transform parent, string name, Vector3 position) =>
+            EditorSceneUtility.AddPointLight(parent, name, position, new Color(1f, 0.96f, 0.9f), 5f, 1.0f);
 
-        private static void UpdateBuildSettings()
-        {
-            var scenes = EditorBuildSettings.scenes
-                .Where(scene => File.Exists(scene.path))
-                .ToList();
-
-            if (scenes.All(scene => scene.path != ScenePath))
-                scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
-
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
-
-        private static Transform FindDeepChild(Transform parent, string name)
-        {
-            if (parent.name == name)
-                return parent;
-            foreach (Transform child in parent)
-            {
-                var result = FindDeepChild(child, name);
-                if (result != null)
-                    return result;
-            }
-
-            return null;
-        }
+        private static void UpdateBuildSettings() => EditorSceneUtility.EnsureCampaignBuildSettings();
     }
 }

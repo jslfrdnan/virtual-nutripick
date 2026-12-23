@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace NutriPick.UI
@@ -36,12 +35,8 @@ namespace NutriPick.UI
             {
                 startButton.onClick.RemoveListener(Close);
                 startButton.onClick.AddListener(Close);
-            }
-
-            if (EventSystem.current != null && startButton != null)
-            {
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(startButton.gameObject);
+                UiNavigationUtility.EnsureFocusHighlight(startButton);
+                UiNavigationUtility.Select(startButton);
             }
         }
 

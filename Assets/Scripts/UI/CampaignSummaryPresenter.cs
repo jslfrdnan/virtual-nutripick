@@ -2,7 +2,6 @@ using System;
 using System.Text;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using NutriPick.Flow;
 using NutriPick.Quests;
@@ -19,22 +18,6 @@ namespace NutriPick.UI
         public TMP_Text warningText;
         public Button restartButton;
         public TMP_Text inputHint;
-
-        private static readonly NutrientType[] ReportNutrients =
-        {
-            NutrientType.Calories,
-            NutrientType.Protein,
-            NutrientType.Carbohydrate,
-            NutrientType.Fat,
-            NutrientType.Fiber,
-            NutrientType.AddedSugar,
-            NutrientType.Sodium,
-            NutrientType.VitaminA,
-            NutrientType.VitaminC,
-            NutrientType.VitaminD,
-            NutrientType.Calcium,
-            NutrientType.Iron
-        };
 
         public void Show(QuestDefinition quest, LevelResult[] results, NutritionTotals totals, Action onRestart)
         {
@@ -69,16 +52,17 @@ namespace NutriPick.UI
             {
                 restartButton.onClick.RemoveAllListeners();
                 restartButton.onClick.AddListener(() => onRestart?.Invoke());
-                EnsureFocusHighlight(restartButton);
+                UiNavigationUtility.EnsureFocusHighlight(restartButton);
+                UiNavigationUtility.Select(restartButton);
             }
 
-            if (EventSystem.current != null && restartButton != null)
-            {
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(restartButton.gameObject);
-            }
-
-            EnsureInputHint();
+            inputHint = UiNavigationUtility.EnsureInputHint(
+                root != null ? root.transform : null,
+                inputHint,
+                "A / Enter: main lagi",
+                titleText,
+                new Vector2(0f, -420f),
+                createIfMissing: false);
         }
 
         public void Hide()
@@ -131,13 +115,13 @@ namespace NutriPick.UI
             if (totals == null)
                 return builder.ToString();
 
-            foreach (var nutrient in ReportNutrients)
+            foreach (var nutrient in NutrientDisplay.AllNutrients)
             {
                 float value = totals.Get(nutrient);
                 builder.Append('\n');
-                builder.Append(QuestEvaluator.NutrientLabel(nutrient));
+                builder.Append(NutrientDisplay.NutrientLabel(nutrient));
                 builder.Append(": ");
-                builder.Append(QuestEvaluator.FormatValue(nutrient, value));
+                builder.Append(NutrientDisplay.FormatValue(nutrient, value));
 
                 if (quest != null && quest.dailyAkg != null)
                 {
@@ -148,30 +132,6 @@ namespace NutriPick.UI
             }
 
             return builder.ToString();
-        }
-
-        private static void EnsureFocusHighlight(Button button)
-        {
-            if (button != null && button.GetComponent<SelectableFocusHighlight>() == null)
-                button.gameObject.AddComponent<SelectableFocusHighlight>();
-        }
-
-        private void EnsureInputHint()
-        {
-            const string hint = "A / Enter: main lagi";
-
-            if (root == null)
-                return;
-
-            if (inputHint == null)
-            {
-                var existing = root.transform.Find("InputHint");
-                if (existing != null)
-                    inputHint = existing.GetComponent<TMP_Text>();
-            }
-
-            if (inputHint != null)
-                inputHint.text = hint;
         }
     }
 }

@@ -120,7 +120,8 @@ namespace NutriPick.Player
                 lookController.Calibrate();
             }
 
-            var hud = GameObject.Find("FigmaHUD");
+            var hudRoot = FindFirstObjectByType<HudRoot>(FindObjectsInactive.Include);
+            var hud = hudRoot != null ? hudRoot.gameObject : GameObject.Find("FigmaHUD");
             if (hud != null)
             {
                 hudTwin = hud.GetComponent<VrHudTwin>();
@@ -128,6 +129,11 @@ namespace NutriPick.Player
                     hudTwin = hud.AddComponent<VrHudTwin>();
                 hudTwin.Initialize(leftCamera, rightCamera);
             }
+        }
+
+        private void OnDestroy()
+        {
+            DisableVr();
         }
 
         public static Rect EyeRect(float screenAspect, bool left)

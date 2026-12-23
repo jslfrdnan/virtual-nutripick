@@ -1,5 +1,6 @@
 using UnityEngine;
 using NutriPick.Nutrition;
+using NutriPick.Quests;
 
 namespace NutriPick.UI
 {
@@ -33,25 +34,7 @@ namespace NutriPick.UI
             };
         }
 
-        public static string CategoryLabel(FoodCompositionCategory composition)
-        {
-            switch (composition)
-            {
-                case FoodCompositionCategory.Carbohydrate:
-                    return "KARBOHIDRAT";
-                case FoodCompositionCategory.Protein:
-                    return "PROTEIN";
-                case FoodCompositionCategory.Vegetable:
-                    return "SAYUR";
-                case FoodCompositionCategory.Fruit:
-                    return "BUAH";
-                case FoodCompositionCategory.Snack:
-                    return "CAMILAN";
-                case FoodCompositionCategory.Drink:
-                    return "MINUMAN";
-                default:
-                    return "CAMPURAN";
-            }
-        }
+        public static string CategoryLabel(FoodCompositionCategory composition) =>
+            NutrientDisplay.CategoryLabel(composition, true);
     }
 }
