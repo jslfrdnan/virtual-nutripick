@@ -4,7 +4,7 @@ NutriPick VR is an educational first-person nutrition game built in Unity 6. The
 
 1. **Rumah** — breakfast at home (`MainVR`)
 2. **Warteg** — lunch at Warteg Tegal Sari, seven dishes and five NPCs (`Level02_Warteg`)
-3. **Bazaar** - dinner at the Flamboyant bazaar, with 30 open food stalls, 120 portions, a new intersection, four coffee shops, nine NPCs, and a serving stage (`Level03_Bazaar`)
+3. **Bazaar** — dinner at the Flamboyant bazaar, with 30 open food stalls, 120 portions, a new intersection, four coffee shops, nine NPCs, and a serving stage (`Level03_Bazaar`)
 
 ## Requirements
 
@@ -23,8 +23,10 @@ NutriPick VR is an educational first-person nutrition game built in Unity 6. The
 | X / West / Tab | Inspect: full food card |
 | Start / Space | Serve |
 | Select / Escape | Pause/resume |
-| RT (toggle) | Sprint on/off (2x speed) |
+| RT (toggle) / Left Shift | Sprint on/off (2x speed) |
 | D-pad / up-down | Navigate report and pause buttons; the focused button gets a gold outline |
+| F9 | Toggle controller diagnostics overlay (Play mode) |
+| F10 | Toggle simulated VR stereo preview (Unity Editor only) |
 
 ## Rexus Gamepad
 
@@ -60,28 +62,51 @@ On a phone with a gyroscope the game enters VR Box mode automatically:
 
 Windows keeps the normal desktop mode. In the Editor, press **F10** to toggle the simulated stereo/VR mode for layout checks.
 
+## Architecture & Project Structure
+
+The project is split into four Unity assemblies:
+
+- **`NutriPick.Runtime`** (`Assets/Scripts/`)
+  - `Content/` — `LevelDefinition`, `FoodStand`, `DecorStall`
+  - `Flow/` — `LevelFlowController` (level state machine wired through `HudRoot`), `GameSession`, `SceneLoader`
+  - `Interaction/` — `PlateController` (cached food list and quest evaluation), `PlateSlot`, `FoodItem`, `ServeStation`
+  - `NPC/` — `NpcAnimator`, `NpcWalker`, `NpcMarker`
+  - `Nutrition/` — `FoodData`, `FoodClassifier` (with null-rules default threshold fallback), `NutritionRules`
+  - `Player/` — `FirstPersonController`, `GamepadInput`, `JoystickProfile`, `ReticleInteractor`, `HeldFoodCarrier`, `VrModeController`, `VrLookController`, `ControllerDiagnostics`
+  - `Quests/` — `QuestDefinition`, `QuestEvaluator`, `QuestHintBuilder`, `QuestSummaryFormatter`, `NutrientDisplay` (shared 12-nutrient lookup/labels/formatting), `NutritionTotals`, `QuestTypes`
+  - `UI/` — `HudRoot` (typed `FigmaHUD` facade), `PauseMenuPresenter`, `UiNavigationUtility`, `VrHudTwin` (cached right-eye mirror bindings), `FoodCardGridPresenter`, `FoodCardModel`, `FoodCardView`, `FoodInfoCardPresenter`, `MealStatusBarPresenter`, `InteractionPrompt`, `StartGuidePresenter`, `QuestSelectPresenter`, `FinalResultPresenter`, `CampaignSummaryPresenter`, `SelectableFocusHighlight`
+  - `Utilities/` — `TransformExtensions` (`FindDeepChild`), `SfxPlayer`
+- **`NutriPick.Editor`** (`Assets/Editor/`)
+  - `Builder/` — shared `MaterialSpec`, `EditorAssetUtility` (folders, static FBX importers, URP materials, remapping, bounds), and `EditorSceneUtility` (instantiation, colliders, lights, world text, build settings, `WireCampaignScene`, `PlaceNpc`)
+  - Scene, HUD, food, and NPC builders plus `NutriPickSceneValidator`, `NutriPickBuilder`, and `AndroidVrBuilder`
+- **`NutriPick.Tests.EditMode`** (`Assets/Tests/EditMode/`) — data, classification, quest, layout, and utility unit tests
+- **`NutriPick.Tests.PlayMode`** (`Assets/Tests/PlayMode/`) — scene smoke, flow, input, UI, pause menu, and VR stereo integration tests
+
 ## Generate or Refresh Content
 
-The project includes an editor builder that creates the ScriptableObjects, food prefabs, HUD, plate, stands, serve station, and the three level scenes:
+The project includes editor builders that generate and validate the ScriptableObjects, food prefabs, HUD, plate, stands, serve station, and the three campaign scenes:
 
-- Menu: **NutriPick → Build All** (generates foods, Level 2, Level 3)
-- Menu: **NutriPick → Setup Scene 1 Data** (protein types and LD_MainVR)
-- Menu: **NutriPick → Generate Scene 1 Food Icons**
+- Menu: **NutriPick → Build All** (generates base foods, prefabs, HUD, and Levels 2–3)
 - Menu: **NutriPick → Build Serving Plate**
 - Menu: **NutriPick → Build Quest Data** (3 quest definitions and food micronutrients)
-- Menu: **NutriPick → Build Quest Foods** (6 new food prefabs, data, and icons)
-- Menu: **NutriPick → Build Figma HUD**
-- Menu: **NutriPick → Build Scene 1 Figma Setup**
+- Menu: **NutriPick → Build Quest Foods** (6 quest food prefabs, data, and icons)
+- Menu: **NutriPick → Food → Bake Food Icons** (`FoodIconBaker` via `PreviewRenderUtility`)
+- Menu: **NutriPick → Food → Apply Rebuilt Models And Materials** (also **Build Textures Only**, **Build Materials Only**)
+- Menu: **NutriPick → Build Figma HUD** (wires `HudRoot` and `PauseMenuPresenter` into `FigmaHUD.prefab`)
 - Menu: **NutriPick → Build Scene 1 Home** (kitchen + dining + platters)
 - Menu: **NutriPick → Build NPC Kit** (three rigs, five clips, seven prefabs)
 - Menu: **NutriPick → Build Scene 2 Warteg** (open-front warung, seven dishes with three portions each, five NPCs, shophouse world)
 - Menu: **NutriPick → Build Scene 3 Bazaar** (Flamboyant bazaar, 30 food stalls, intersection, four coffee shops, school/SMK backdrop, stage, nine NPCs)
+- Menu: **NutriPick → Polish Bazaar Food** (also **Material Only**, **Spread Portions Only**)
+- Menu: **NutriPick → Bazaar → Apply Golden Hour** / **Build Grass Field** / **Build Street Lamps**
 - Menu: **NutriPick → Validate All**
 - Menu: **NutriPick → Validate Scenes**
 - Menu: **NutriPick → Capture Scene Previews**
-- Menu: **NutriPick → Build Windows**
+- Menu: **NutriPick → Validate And Capture**
+- Menu: **NutriPick → Build Windows** (`Builds/Windows/NutriPick.exe`)
+- Menu: **NutriPick → Build Android VR APK** (`Builds/Android/NutriPickVR.apk`)
 
-The Windows build is written to `Builds/Windows/NutriPick.exe`.
+> Note: If you rebuild `MainVR` via **NutriPick → Build Scene 1 Home**, verify that quest food prefab material overrides in `Assets/Prefabs/Food/` (from `QuestFoodBuilder` / `FoodAssetUpdater`) remain URP Unlit.
 
 ## Referensi
 
@@ -91,16 +116,19 @@ The Windows build is written to `Builds/Windows/NutriPick.exe`.
 
 ## Tests
 
-- **EditMode**: 47 tests covering classification, meal evaluation, session state, level validation, campaign chain, protein types, quest evaluation, AKG warnings, quest plate rules, food-card formatting, food texture assignment, food asset quality, icon presence, and polygon budget.
-- **PlayMode**: 45 tests covering quest selection, the four-task serve gate, the four-food kids plate, HUD progress, info-card micronutrients, level report, campaign summary, Scene 1 food plates/start guide/card grid/focus highlight/replication, MainVR plate-and-serve, Scene 2 Warteg display/21 portions/shophouse world/NPC cast, Scene 3 30-stall layout/120 foods/intersection/coffee shops/no drinks/NPC cast/spawn at the plate, serving plate seating, held-food follow, food portion separation, camera height, pause navigation/highlight, sprint toggle, Level 2/3 smoke tests, and gamepad/generic-joystick/keyboard input, plus VR stereo cameras and the mirrored HUD. The current run is 45 passed, 0 skipped, 0 failed.
+- **EditMode**: 44 tests covering classification (including default-threshold fallback when rules are omitted), session state, level validation, campaign chain, protein types, quest evaluation, AKG warnings, quest plate rules, `NutrientDisplay` / `QuestSummaryFormatter` / `TransformExtensions`, `PlateController` caching, food-card formatting, HUD layout, food texture assignment, food asset quality, icon presence, and polygon budget. Current result: **44 passed, 0 skipped, 0 failed**.
+- **PlayMode**: 45 tests covering quest selection, the four-task serve gate, the four-food kids plate, HUD progress, info-card micronutrients, level report, campaign summary, Scene 1 food plates/start guide/card grid/focus highlight/replication, MainVR plate-and-serve, Scene 2 Warteg display/21 portions/shophouse world/NPC cast, Scene 3 30-stall layout/120 foods/intersection/coffee shops/no drinks/NPC cast/spawn at the plate, serving plate seating, held-food follow, food portion separation, camera height, pause navigation/highlight, sprint toggle, Level 2/3 smoke tests, and gamepad/generic-joystick/keyboard input, plus VR stereo cameras and the mirrored HUD. Current result: **45 passed, 0 skipped, 0 failed**.
 
 Run them from **Window → General → Test Runner**, or headlessly:
 
 ```powershell
-& "D:\Unity Projects\Unity\Hub\Editor\6000.6.0f1\Editor\Unity.exe" `
-  -batchmode -projectPath "D:\Unity Projects\VR_Project" `
+$unity = "C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Unity.exe"
+$projectPath = (Get-Location).Path
+
+& $unity -batchmode -projectPath $projectPath `
   -runTests -testPlatform EditMode `
-  -testResults "C:\Users\Lenovo\AppData\Local\Temp\opencode\nutripick-editmode.xml" -logFile "C:\Users\Lenovo\AppData\Local\Temp\opencode\unity-tests.log"
+  -testResults "$projectPath\Logs\editmode_results.xml" `
+  -logFile "$projectPath\Logs\editmode.log"
 ```
 
 Use `-testPlatform PlayMode` for the PlayMode suite.
@@ -126,7 +154,7 @@ Scene 1 foods use **17 albedo textures** cropped from the reference photos in `R
 Both MCP servers are configured globally in `~/.config/opencode/opencode.json`:
 
 - **Blender MCP** — `blender-mcp` (uv tool) plus the `blender_mcp.py` addon; server entry `blender` connects to `localhost:9876`.
-- **Unity MCP** — `mcpforunityserver` (uv tool) as `unity`, using `--transport stdio`; the Unity package is embedded at `Packages/com.coplaydev.unity-mcp` (v10.0.0). `McpAutoStartOnce` selects the stdio bridge and starts it when the Editor loads.
+- **Unity MCP** — `mcpforunityserver` (uv tool) as `unity`, using `--transport stdio`; the Unity package is referenced via UPM Git URL in `Packages/manifest.json` (`com.coplaydev.unity-mcp#v10.3.0`). `McpAutoStartOnce` selects the stdio bridge and starts it when the Editor loads.
 
 Open Blender and Unity, then run `opencode mcp list`; both should report `connected`. The Unity bridge listens on port `6400`.
 
